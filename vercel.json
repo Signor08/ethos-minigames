@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/maze", "destination": "/maze/index.html" },
+    { "source": "/snake", "destination": "/snake/index.html" }
+  ]
+}

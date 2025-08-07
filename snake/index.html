@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+    <title>Ethos Snake</title>
+    <style>
+      body {
+        background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+        background-size: 400% 400%;
+        animation: gradientBG 15s ease infinite;
+        font-family: "Press Start 2P", cursive;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        color: white;
+        padding-bottom: 60px;
+        overflow: hidden;
+      }
+      @keyframes gradientBG {
+        0% {
+          background-position: 0% 50%;
+        }
+        50% {
+          background-position: 100% 50%;
+        }
+        100% {
+          background-position: 0% 50%;
+        }
+      }
+      #headerContainer {
+        background-color: rgba(0, 40, 100, 0.7);
+        padding: 15px 30px;
+        border-radius: 15px;
+        margin-bottom: 20px;
+        border: 3px solid #00ffff;
+        box-shadow: 0 0 15px rgba(0, 255, 255, 0.5);
+        position: relative;
+      }
+      #headerContainer::before {
+        left: -15px;
+      }
+
+      #headerContainer::after {
+        right: -15px;
+      }
+
+      h1 {
+        font-size: 2.5rem;
+        margin: 0;
+        text-align: center;
+        text-shadow: 3px 3px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000,
+          -1px 1px 0 #000, 1px 1px 0 #000;
+      }
+
+      #scoreStats {
+        display: flex;
+        gap: 20px;
+        background: #005fcc;
+        padding: 10px 20px;
+        border-radius: 10px;
+        margin-bottom: 1rem;
+      }
+
+      #scoreStats div {
+        font-size: 1rem;
+      }
+
+      #gameContainer {
+        background-color: #b3e0ff;
+        border: 4px solid #ffffff;
+        box-shadow: 0 0 20px rgba(0, 255, 255, 0.7);
+        position: relative;
+        width: 480px;
+        height: 500px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        border-radius: 10px;
+      }
+      #balanceContainer {
+        position: absolute;
+        top: 20px;
+        left: 20px;
+        background-color: rgba(0, 40, 100, 0.8);
+        padding: 10px 15px;
+        border-radius: 8px;
+        border: 2px solid #00ffff;
+        font-size: 0.9rem;
+        z-index: 100;
+      }
+      #shopButton {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        background-color: rgba(0, 40, 100, 0.8);
+        color: white;
+        border: 2px solid #00ffff;
+        border-radius: 8px;
+        padding: 8px 15px;
+        font-family: "Press Start 2P", cursive;
+        font-size: 0.8rem;
+        cursor: pointer;
+        z-index: 100;
+      }
+
+      #shopButton:hover {
+        background-color: rgba(0, 80, 160, 0.8);
+      }
+      .color-option {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        display: inline-block;
+        margin: 5px;
+        cursor: pointer;
+        border: 2px solid transparent;
+      }
+
+      .color-option.selected {
+        border: 2px solid white;
+        box-shadow: 0 0 5px rgba(255, 255, 255, 0.8);
+      }
+
+      #colorPicker {
+        margin-top: 15px;
+        text-align: center;
+      }
+
+      canvas {
+        display: block;
+        image-rendering: pixelated;
+      }
+
+      #popup,
+      #gameOverMessage {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background: rgba(0, 0, 0, 0.8);
+        color: #fff;
+        padding: 10px 20px;
+        border-radius: 10px;
+        font-size: 1rem;
+        display: none;
+        z-index: 1;
+        text-align: center;
+      }
+      #airEarnedContainer {
+        background-color: #032852;
+        padding: 10px 20px;
+        border-radius: 10px;
+        margin-top: 10px;
+      }
+      #airEarnedDisplay {
+        font-size: 1rem;
+        text-align: center;
+      }
+
+      footer {
+        margin-top: 20px;
+        font-size: 0.8rem;
+        color: white;
+      }
+      #claimSpotImage {
+        display: block;
+        margin: 30px auto 15px auto;
+        width: 300px;
+      }
+      #guideText {
+        position: absolute;
+        bottom: 10px;
+        left: 10px;
+        font-size: 0.7rem;
+        color: white;
+      }
+      #StartOverlay {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background: rgba(0, 0, 0, 0.7);
+        color: white;
+        font-family: "Press Start 2P", sans-serif;
+        font-size: 14px;
+        padding: 10px 20px;
+        border-radius: 10px;
+        z-index: 10;
+        cursor: pointer;
+      }
+    </style>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+  </head>
+  <body>
+    <div id="balanceContainer">Balance: <span id="balance">0</span> $AIR</div>
+
+    <button id="shopButton" onclick="openShop()">SHOP</button>
+
+    <div id="headerContainer">
+      <h1>Ethos Snake</h1>
+    </div>
+    <div id="scoreStats">
+      <div>Score: <span id="score">0</span></div>
+      <div>High Score: <span id="highScore">0</span></div>
+    </div>
+
+    <div id="gameContainer">
+      <canvas id="gameCanvas" width="480" height="480"></canvas>
+
+      <div id="popup">when code?<br />Press enter to restart the game.</div>
+      <div id="gameOverMessage"></div>
+      <div id="startOverlay" onclick="startGame()">Click to Start</div>
+    </div>
+    <div id="airEarnedContainer">
+      <div id="airEarnedDisplay">
+        $AIR earned: <span id="airEarned">0</span>
+      </div>
+
+      <div id="guideText">Click and use arrow keys to start the game</div>
+    </div>
+    <a href="https://x.com/Ethereum_os" target="_blank">
+      <img id="claimSpotImage" src="claim-spot.png" alt="Claim Spot" />
+    </a>
+    <audio id="eatSound" src="eat.mp3" preload="auto"></audio>
+    <audio id="gameOverSound" src="gameover.mp3" preload="auto"></audio>
+    </div>
+
+    <footer
+      style="
+        position: absolute;
+        bottom: 10px;
+        width: 100%;
+        text-align: center;
+        font-size: 0.8rem;
+        color: white;
+      "
+    >
+      <div>Powered by evans7049</div>
+      <div style="margin-top: 15px">
+        <a
+          href="https://twitter.com/evans7049"
+          target="_blank"
+          style="color: white; margin-right: 15px; text-decoration: none"
+        >
+          <i class="fa-brands fa-x-twitter fa-lg"></i>
+        </a>
+        <a
+          href="https://t.me/unverifi"
+          target="_blank"
+          style="color: white; text-decoration: none"
+        >
+          <i class="fab fa-telegram fa-lg"></i>
+        </a>
+      </div>
+    </footer>
+
+    <audio id="bgMusic" src="bg-Music.mp3" preload="auto" loop></audio>
+
+    <script>
+      const canvas = document.getElementById("gameCanvas");
+      const ctx = canvas.getContext("2d");
+      const popup = document.getElementById("popup");
+      const scoreEl = document.getElementById("score");
+      const highScoreEl = document.getElementById("highScore");
+      const airEarnedEl = document.getElementById("airEarned");
+      const gameOverMessage = document.getElementById("gameOverMessage");
+      const bgMusic = document.getElementById("bgMusic");
+      const eatSound = document.getElementById("eatSound");
+      const gameOverSound = document.getElementById("gameOverSound");
+
+      const gridSize = 24;
+      const logoSize = 38;
+      const tileCount = canvas.width / gridSize;
+      const logo = new Image();
+      logo.src = "logo.png";
+      let logoReady = false;
+      logo.onload = () => {
+        logoReady = true;
+      };
+      logo.onerror = () => {
+        console.warn("Logo failed to load");
+      };
+
+      canvas.addEventListener("click", () => {
+        if (!gameStarted) {
+          gameStarted = false;
+
+          document.getElementById("startOverlay").style.display = "none";
+        } else if (gameOver) {
+          gameOverMessage.style.display = "none";
+
+          if (!musicStarted) {
+            bgMusic.volume = 0.7;
+            bgMusic.play().catch((err) => {
+              console.warn("Autoplay blocked:", err);
+            });
+            musicStarted = true;
+          }
+
+          startGame();
+
+          // Sembunyikan guide/petunjuk jika ada
+          const guideText = document.getElementById("guideText");
+          if (guideText) guideText.style.display = "none";
+        }
+      });
+
+      const skins = [
+        {
+          name: "Default",
+          price: 0,
+          colors: ["#0088cc"],
+          headImage: "logo.png",
+          description: "Classic Ethos Snake",
+        },
+        {
+          name: "Candy",
+          price: 100,
+          colors: ["#FF9FF3", "#FECA57", "#FF6B6B"],
+          headImage: "candy-head.png",
+          description: "Sweet skin like candy",
+        },
+        {
+          name: "Fire",
+          price: 150,
+          colors: ["#FF6B35", "#F7C59F", "#EF476F"],
+          headImage: "fire-head.png",
+          description: "Skin with a flaming effect",
+        },
+      ];
+
+      const savedSkinName = localStorage.getItem("ethos_current_skin");
+      const savedColorIndex = localStorage.getItem("ethos_color_index");
+
+      let currentSkin = skins.find((s) => s.name === savedSkinName) || skins[0];
+      let currentColorIndex = parseInt(savedColorIndex) || 0;
+
+      let balance = parseInt(localStorage.getItem("ethos_air_balance")) || 0;
+
+      let snake = [{ x: 10, y: 10 }];
+      let food = { x: 5, y: 5 };
+      let direction = { x: 0, y: 0 };
+      let lastDirection = { x: 0, y: 0 };
+      let score = 0;
+      let airEarned = 0;
+      let foodCount = 0;
+      let highScore = localStorage.getItem("ethos_highscore") || 0;
+      let gameLoop;
+      let paused = false;
+      let isGameRunning = false;
+      let isGameOver = false;
+      let gameStarted = false;
+      let musicStarted = false;
+      let purchasedSkins = JSON.parse(
+        localStorage.getItem("ethos_purchased_skins")
+      ) || ["Default"];
+
+      let touchStartX = 0;
+      let touchStartY = 0;
+
+      const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+
+      if (isMobile) {
+        const mobileControls = document.getElementById("mobileControls");
+        if (mobileControls) {
+          mobilecontrols.style.display = "none" ;
+        }
+        
+        canvas.addEventListener("touchStart", function (e) {
+          touchStartX = e.touches[0].clientX;
+          touchStartY = e.touches[0].clientY;
+        });
+
+        canvas.addEventListener("touchend", function (e) {
+        const touchEndX = e.changedTouches[0].clientX;
+        const touchEndY = e.changedTouches[0].clientY;
+
+        const dx = touchEndX - touchStartX;
+        const dy = touchEndY - touchStartY;
+
+        if (Math.abs(dx) > Math.abs(dy)) {
+      // Horizontal swipe
+        if (dx > 0) changeDirection(1, 0); // kanan
+         else changeDirection(-1, 0);       // kiri
+       } else {
+      // Vertical swipe
+        if (dy > 0) changeDirection(0, 1); // bawah
+         else changeDirection(0, -1);       // atas
+    }
+  });
+}
+
+
+
+      function selectColor(index, skinName) {
+        if (currentSkin.name === skinName) {
+          currentColorIndex = index;
+          localStorage.setItem("ethos_color_index", index);
+          // Update tampilan color picker
+          document.querySelectorAll(".color-option").forEach((opt) => {
+            opt.classList.remove("selected");
+          });
+          event.target.classList.add("selected");
+        }
+      }
+
+      function playBgMusic() {
+        if (bgMusic.paused) {
+          bgMusic.currentTime = 0;
+          bgMusic
+            .play()
+            .catch((err) => console.log("Music play blocked:", err));
+        }
+      }
+
+      function stopBgMusic() {
+        if (!bgMusic.paused) {
+          bgMusic.pause();
+          bgMusic.currentTime = 0;
+        }
+      }
+
+      highScoreEl.textContent = highScore;
+
+      function startGame() {
+        document.getElementById("startOverlay").style.display = "none";
+        document.getElementById("balance").textContent = balance;
+        score = 0;
+        airEarned = 0;
+        foodCount = 0;
+        snake = [{ x: 10, y: 10 }];
+        direction = { x: 0, y: 0 };
+        lastDirection = { x: 0, y: 0 };
+        food = { x: 5, y: 5 };
+        isGameOver = false;
+
+        airEarnedEl.textContent = 0;
+
+        bgMusic.volume = 0.5;
+        playBgMusic();
+        isGameRunning = true;
+        gameLoop = setInterval(loop, 150);
+      }
+
+      function openShop() {
+        const shopHTML = skins
+          .map(
+            (skin) => `
+                    <div class="shop-item" style="border: ${
+                      currentSkin.name === skin.name
+                        ? "3px solid gold"
+                        : "1px solid white"
+                    };">
+                      <h3>${skin.name}</h3>
+                      <p>${skin.description}</p>
+                      <p>Price: ${skin.price} $AIR</p>
+
+                      <div class="colorPicker" style="${
+                        currentSkin.name !== skin.name ? "display:none;" : ""
+                      }">
+                        ${skin.colors
+                          .map(
+                            (color, index) => `
+                          <div class="color-option ${
+                            currentColorIndex === index ? "selected" : ""
+                          }"
+                               style="background: ${color};"
+                               onclick="selectColor(${index}, '${
+                              skin.name
+                            }')"></div>
+                        `
+                          )
+                          .join("")}
+                      </div>
+
+                      ${
+                        currentSkin.name === skin.name
+                          ? "<p>EQUIPPED</p>"
+                          : isSkinOwned(skin.name)
+                          ? `<button onclick="equipSkin(${skins.indexOf(
+                              skin
+                            )})">EQUIP</button>`
+                          : balance >= skin.price
+                          ? `<button onclick="buySkin(${skins.indexOf(
+                              skin
+                            )})">BUY</button>`
+                          : '<p style="color:red;">TOO EXPENSIVE</p>'
+                      }
+                    </div>
+                  `
+          )
+          .join("");
+
+        const shopPopup = document.createElement("div");
+        shopPopup.id = "shopPopup";
+        shopPopup.style.position = "fixed";
+        shopPopup.style.top = "50%";
+        shopPopup.style.left = "50%";
+        shopPopup.style.transform = "translate(-50%, -50%)";
+        shopPopup.style.backgroundColor = "rgba(0, 40, 100, 0.9)";
+        shopPopup.style.border = "3px solid #00ffff";
+        shopPopup.style.padding = "20px";
+        shopPopup.style.borderRadius = "10px";
+        shopPopup.style.zIndex = "1000";
+        shopPopup.style.width = "300px";
+        shopPopup.style.maxHeight = "80vh";
+        shopPopup.style.overflowY = "auto";
+        shopPopup.style.color = "white";
+
+        shopPopup.innerHTML = `
+                    <h2 style="text-align: center; margin-top: 0;">SKIN SHOP</h2>
+                    <div style="text-align: center; margin-bottom: 15px;">
+                      Your Balance: ${balance} $AIR
+                    </div>
+                    <div id="shopItems">
+                      ${shopHTML}
+                    </div>
+                    <button onclick="closeShop()"
+                            style="display: block; margin: 20px auto 0; padding: 8px 15px;
+                                   background: #007bff; color: white; border: none; border-radius: 5px;">
+                      CLOSE
+                    </button>
+                  `;
+
+        document.body.appendChild(shopPopup);
+      }
+
+      function closeShop() {
+        const shopPopup = document.getElementById("shopPopup");
+        if (shopPopup) {
+          shopPopup.remove();
+        }
+      }
+
+      function buySkin(skinIndex) {
+        const skin = skins[skinIndex];
+
+        if (balance >= skin.price) {
+          currentSkin = skin;
+          localStorage.setItem("ethos_current_skin", skin.name);
+          currentColorIndex = 0;
+          localStorage.setItem("ethos_color_index", 0);
+          addOwnedSkin(skin.name); // <-- tambahkan skin ke inventory
+
+          balance -= skin.price;
+          localStorage.setItem("ethos_air_balance", balance);
+          document.getElementById("balance").textContent = balance;
+
+          closeShop();
+          openShop();
+        }
+      }
+
+      function getOwnedSkins() {
+        const owned = localStorage.getItem("ethos_owned_skins");
+        return owned ? JSON.parse(owned) : ["Default"]; // default sudah dimiliki
+      }
+
+      function addOwnedSkin(skinName) {
+        const owned = getOwnedSkins();
+        if (!owned.includes(skinName)) {
+          owned.push(skinName);
+          localStorage.setItem("ethos_owned_skins", JSON.stringify(owned));
+        }
+      }
+
+      function isSkinOwned(skinName) {
+        return getOwnedSkins().includes(skinName);
+      }
+      function equipSkin(index) {
+        const skin = skins[index];
+        if (isSkinOwned(skin.name)) {
+          currentSkin = skin;
+          localStorage.setItem("ethos_current_skin", skin.name);
+          currentColorIndex = 0;
+          localStorage.setItem("ethos_color_index", 0);
+          closeShop();
+          openShop();
+        }
+      }
+
+      function draw() {
+        ctx.fillStyle = "#b3e0ff";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        for (let i = 0; i < snake.length; i++) {
+          if (i === 0) {
+            if (logoReady) {
+              const headImg = new Image();
+              headImg.src = currentSkin.headImage;
+              ctx.drawImage(
+                headImg,
+                snake[i].x * gridSize - (logoSize - gridSize) / 2,
+                snake[i].y * gridSize - (logoSize - gridSize) / 2,
+                logoSize,
+                logoSize
+              );
+            }
+          } else {
+            // Gunakan warna dari array colors skin
+            ctx.fillStyle =
+              currentSkin.colors[currentColorIndex % currentSkin.colors.length];
+            ctx.beginPath();
+            ctx.arc(
+              snake[i].x * gridSize + gridSize / 2,
+              snake[i].y * gridSize + gridSize / 2,
+              gridSize / 2,
+              0,
+              2 * Math.PI
+            );
+            ctx.fill();
+
+            // Efek khusus untuk skin tertentu
+            if (currentSkin.name === "Fire") {
+              // Efek api
+              ctx.fillStyle = "rgba(255, 100, 0, 0.5)";
+              ctx.beginPath();
+              ctx.arc(
+                snake[i].x * gridSize + gridSize / 2,
+                snake[i].y * gridSize + gridSize / 2,
+                gridSize / 3,
+                0,
+                2 * Math.PI
+              );
+              ctx.fill();
+            } else if (currentSkin.name === "Candy") {
+              // Stripes untuk candy
+              ctx.strokeStyle =
+                currentSkin.colors[
+                  (currentColorIndex + 1) % currentSkin.colors.length
+                ];
+              ctx.lineWidth = 2;
+              ctx.beginPath();
+              ctx.moveTo(
+                snake[i].x * gridSize,
+                snake[i].y * gridSize + gridSize / 2
+              );
+              ctx.lineTo(
+                snake[i].x * gridSize + gridSize,
+                snake[i].y * gridSize + gridSize / 2
+              );
+              ctx.stroke();
+            }
+          }
+        }
+
+        // Gambar makanan
+        ctx.fillStyle = "gold";
+        ctx.font = "20px monospace";
+        ctx.fillText("🪙", food.x * gridSize + 4, food.y * gridSize + 20);
+      }
+
+      function update() {
+        if (paused || isGameOver) return;
+        const head = {
+          x: snake[0].x + direction.x,
+          y: snake[0].y + direction.y,
+        };
+
+        if (head.x === food.x && head.y === food.y) {
+          score += 10;
+          const earned = Math.floor(Math.random() * 7) + 3;
+          airEarned += earned;
+          balance += earned;
+          localStorage.setItem("ethos_air_balance", balance);
+          document.getElementById("balance").textContent = balance;
+          foodCount++;
+          eatSound.play();
+
+          if (foodCount % 5 === 0) showPopup();
+
+          snake.unshift(head);
+          placeFood();
+        } else {
+          snake.pop();
+          snake.unshift(head);
+        }
+
+        if (
+          head.x < 0 ||
+          head.x >= tileCount ||
+          head.y < 0 ||
+          head.y >= tileCount ||
+          snake.slice(1).some((p) => p.x === head.x && p.y === head.y)
+        ) {
+          clearInterval(gameLoop);
+          isGameOver = true;
+          gameOver();
+        }
+
+        lastDirection = direction;
+      }
+
+      function gameOver() {
+        stopBgMusic();
+        gameOverSound.play();
+        if (score >= 100) {
+          const hexCode = [...Array(8)]
+            .map(() =>
+              Math.floor(Math.random() * 16)
+                .toString(16)
+                .toUpperCase()
+            )
+            .join("");
+          gameOverMessage.innerHTML =
+            "Congrats! You have obtained the code:<br>" +
+            hexCode +
+            "<br><br>Press Enter to restart the game";
+        } else {
+          gameOverMessage.innerHTML =
+            "You must reach a score of 100 to obtain the code!<br><br>Press Enter to restart the game";
+        }
+        gameOverMessage.style.display = "block";
+
+        if (score > highScore) {
+          localStorage.setItem("ethos_highscore", score);
+        }
+      }
+
+      function placeFood() {
+        let newFood;
+        do {
+          newFood = {
+            x: Math.floor(Math.random() * tileCount),
+            y: Math.floor(Math.random() * tileCount),
+          };
+        } while (
+          snake.some(
+            (segment) => segment.x === newFood.x && segment.y === newFood.y
+          )
+        );
+        food = newFood;
+      }
+
+      function showPopup() {
+        popup.innerHTML = "when code?";
+        popup.style.display = "block";
+        setTimeout(() => (popup.style.display = "none"), 1200);
+      }
+
+      function loop() {
+        update();
+        draw();
+        scoreEl.textContent = score;
+        airEarnedEl.textContent = airEarned;
+      }
+
+      document.addEventListener("keydown", function (e) {
+        if (!gameLoop && !isGameOver) {
+          playBgMusic();
+          startGame();
+        }
+        if (e.key === "ArrowUp" || e.key === "w") {
+          if (lastDirection.y !== 1) direction = { x: 0, y: -1 };
+        }
+        if (e.key === "ArrowDown" || e.key === "s") {
+          if (lastDirection.y !== -1) direction = { x: 0, y: 1 };
+        }
+        if (e.key === "ArrowLeft" || e.key === "a") {
+          if (lastDirection.x !== 1) direction = { x: -1, y: 0 };
+        }
+        if (e.key === "ArrowRight" || e.key === "d") {
+          if (lastDirection.x !== -1) direction = { x: 1, y: 0 };
+        }
+        if (e.key === " " || e.code === "Space") paused = !paused;
+
+        if (isGameOver && e.key === "Enter") {
+          localStorage.setItem("ethos_air_balance", balance);
+          gameStarted = false;
+          startGame();
+          gameOverMessage.style.display = "none";
+        }
+      });
+    </script>
+  </body>
+</html>

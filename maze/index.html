@@ -1,0 +1,2949 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ethos Maze</title>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Press+Start+2P:wght@400&display=swap");
+
+      * {
+        box-sizing: border-box;
+      }
+
+      /* Animated background with particles */
+      body {
+        font-family: "Press Start 2P", monospace;
+        background: linear-gradient(
+          135deg,
+          #1a1a2e 0%,
+          #16213e 50%,
+          #0f3460 100%
+        );
+        margin: 0;
+        padding: 0;
+        min-height: 100vh;
+        image-rendering: pixelated;
+        overflow-x: hidden;
+        position: relative;
+      }
+
+      /* Animated background particles */
+      .bg-particles {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 1;
+        pointer-events: none;
+      }
+
+      .particle {
+        position: absolute;
+        width: 4px;
+        height: 4px;
+        background: rgba(255, 255, 255, 0.8);
+        border-radius: 50%;
+        animation: float-particle 6s infinite ease-in-out;
+      }
+
+      @keyframes float-particle {
+        0%,
+        100% {
+          transform: translateY(0px) rotate(0deg);
+          opacity: 0.2;
+        }
+        50% {
+          transform: translateY(-50px) rotate(180deg);
+          opacity: 0.8;
+        }
+      }
+
+      .top-bar {
+        position: relative;
+        z-index: 10;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 15px 20px;
+        background: linear-gradient(45deg, #1a1a2e, #16213e);
+        border-bottom: 4px solid #0f3460;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+      }
+
+      .balance-container {
+        background: linear-gradient(45deg, #4a90e2, #357abd);
+        padding: 8px 15px;
+        border: 3px solid #2c5aa0;
+        color: #ffffff;
+        font-size: 12px;
+        box-shadow: 2px 2px 0px #1e3a8a;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .balance-icon {
+        width: 16px;
+        height: 16px;
+        background-image: url("./logo-default.png");
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        border: 2px solid #2c5aa0;
+        display: inline-block;
+        image-rendering: crisp-edges;
+      }
+      .mute-btn {
+        background: linear-gradient(45deg, #4a90e2, #357abd);
+        color: white;
+        border: 3px solid #2c5aa0;
+        padding: 8px;
+        font-size: 16px;
+        cursor: pointer;
+        box-shadow: 2px 2px 0px #1e3a8a;
+        margin-left: 10px;
+      }
+
+      .game-title-container {
+        position: relative;
+        z-index: 10;
+        background: linear-gradient(45deg, #1a1a2e, #16213e);
+        border: 3px solid #2c5aa0;
+        margin: 20px auto;
+        padding: 15px;
+        max-width: 600px;
+        text-align: center;
+        box-shadow: 3px 3px 0px #1e3a8a;
+      }
+
+      .game-subtitle {
+        background: linear-gradient(45deg, #4a90e2, #357abd);
+        color: white;
+        padding: 8px 15px;
+        border: 2px solid #2c5aa0;
+        margin-top: 10px;
+        font-size: 10px;
+        box-shadow: 2px 2px 0px #1e3a8a;
+        text-align: center;
+        letter-spacing: 1px;
+        word-spacing: 2px;
+        line-height: 1.4;
+      }
+
+      .game-actions {
+        display: flex;
+        gap: 10px;
+      }
+
+      .pixel-btn {
+        background: linear-gradient(45deg, #4a90e2, #357abd);
+        color: rgb(255, 255, 255);
+        border: 3px solid #2c5aa0;
+        padding: 8px 12px;
+        font-size: 10px;
+        cursor: pointer;
+        box-shadow: 2px 2px 0px #1e3a8a;
+        transition: all 0.1s;
+        font-family: "Press Start 2P", monospace;
+      }
+
+      .pixel-btn:hover {
+        transform: translate(1px, 1px);
+        box-shadow: 1px 1px 0px #1e3a8a;
+      }
+
+      .pixel-btn:active {
+        transform: translate(2px, 2px);
+        box-shadow: none;
+      }
+
+      .header {
+        text-align: center;
+        padding: 20px;
+        color: #1316e4;
+      }
+
+      .header h1 {
+        font-size: 28px;
+        margin-bottom: 10px;
+        text-shadow: 3px 3px 0px #ffffff;
+        letter-spacing: 2px;
+      }
+
+      .header p {
+        font-size: 10px;
+        color: #ffffff;
+        max-width: 600px;
+        margin: 0 auto;
+        line-height: 16px;
+      }
+
+      .game-container {
+        position: relative;
+        z-index: 10;
+        display: flex;
+        justify-content: center;
+        margin: 20px;
+        gap: 20px;
+        flex-wrap: wrap;
+      }
+
+      .game-board-container {
+        position: relative;
+        width: 600px;
+        height: 600px;
+        overflow: visible;
+      }
+
+      #game-board {
+        background: #39ff14; /* bright pixelated neon green */
+        border: 4px solid var(--theme-border, #2a1a4a);
+        box-shadow: 0 0 20px rgba(57, 255, 20, 0.4),
+          4px 4px 0px var(--theme-shadow, #1a0d2e);
+        width: 100%;
+        height: 100%;
+        image-rendering: pixelated;
+        position: relative;
+        overflow: hidden;
+      }
+
+      #game-board::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-image: radial-gradient(
+            circle at 20% 30%,
+            rgba(0, 255, 255, 0.1) 0%,
+            transparent 50%
+          ),
+          radial-gradient(
+            circle at 80% 70%,
+            rgba(0, 255, 255, 0.1) 0%,
+            transparent 50%
+          );
+        pointer-events: none;
+      }
+
+      .click-to-start {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background: rgba(0, 0, 0, 0.8);
+        color: #ffffff;
+        font-size: 14px;
+        cursor: pointer;
+        z-index: 20;
+        text-shadow: 2px 2px 0px #b6b1b1;
+      }
+
+      .game-info {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+        width: 250px;
+      }
+
+      .info-panel {
+        background: linear-gradient(45deg, #4a90e2, #16213e);
+        border: 3px solid #0f3460;
+        padding: 15px;
+        box-shadow: 3px 3px 0px #0a1a2e;
+      }
+
+      .info-panel h3 {
+        color: #ffffff;
+        font-size: 12px;
+        margin-bottom: 10px;
+        text-shadow: 1px 1px 0px #a5a4a3;
+      }
+
+      /* Improved AIR History styling */
+      .air-history-title {
+        color: #00ffd0 !important;
+        text-shadow: 1px 1px 2px #000000 !important;
+        font-size: 12px;
+        margin-bottom: 10px;
+      }
+
+      .air-history-log {
+        min-height: 300px;
+        max-height: 300px;
+        overflow-y: auto;
+        font-size: 11px;
+      }
+
+      .air-history-log div {
+        margin-bottom: 8px;
+        padding: 4px 8px;
+        background: rgba(0, 255, 208, 0.1);
+        border-radius: 4px;
+        border-left: 3px solid #00ffd0;
+      }
+
+      .timer {
+        background: linear-gradient(45deg, #ff6b6b, #e55555);
+        color: white;
+        padding: 8px 12px;
+        border: 3px solid #cc4444;
+        text-align: center;
+        font-size: 12px;
+        box-shadow: 2px 2px 0px #aa3333;
+        margin-bottom: 10px;
+      }
+
+      .air-earned {
+        background: linear-gradient(45deg, #51cf66, #45b049);
+        color: white;
+        padding: 8px 12px;
+        border: 3px solid #3d8b40;
+        text-align: center;
+        font-size: 10px;
+        box-shadow: 2px 2px 0px #2d5a2f;
+      }
+
+      .hint-system {
+        background: linear-gradient(45deg, #4a90e2, #357abd);
+        color: #ffffff;
+        padding: 10px;
+        border: 3px solid #2c5aa0;
+        box-shadow: 2px 2px 0px #1e3a8a;
+        text-align: center;
+      }
+
+      .hint-btn {
+        background: linear-gradient(45deg, #4a90e2, #357abd);
+        color: white;
+        border: 2px solid #2c5aa0;
+        padding: 6px 10px;
+        font-size: 8px;
+        cursor: pointer;
+        box-shadow: 2px 2px 0px #1e3a8a;
+        margin-top: 8px;
+        font-family: "Press Start 2P", monospace;
+        text-shadow: 1px 1px 2px #000000;
+        transition: all 0.2s ease;
+        line-height: 1.4;
+      }
+
+      .hint-btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 2px 3px 0px #1e3a8a;
+        background: linear-gradient(45deg, #5ba0f2, #4588cd);
+      }
+
+      .hint-btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        background: linear-gradient(45deg, #666, #555);
+      }
+
+      .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.9);
+        z-index: 100;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .modal-content {
+        background: linear-gradient(45deg, #1a1a2e, #16213e);
+        padding: 25px;
+        border: 4px solid #2c5aa0;
+        text-align: center;
+        max-width: 90%;
+        box-shadow: 4px 4px 0px #1e3a8a;
+        color: #e0e0e0;
+      }
+
+      .modal-content h2 {
+        color: #ffd700;
+        font-size: 16px;
+        margin-bottom: 15px;
+        text-shadow: 2px 2px 0px #8b4513;
+      }
+
+      /* Special styling for TIME'S UP modal */
+      #lose-modal .modal-content h2 {
+        color: #ffffff;
+        text-shadow: 2px 2px 0px #000000;
+      }
+
+      .modal-content p {
+        font-size: 10px;
+        margin-bottom: 15px;
+        line-height: 14px;
+      }
+
+      .game-modal {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background: linear-gradient(45deg, #1a1a2e, #16213e);
+        border: 4px solid #2c5aa0;
+        padding: 20px;
+        z-index: 30;
+        width: 320px;
+        min-height: 200px;
+        color: #e0e0e0;
+        box-shadow: 0 0 30px rgba(0, 255, 255, 0.4), 4px 4px 0px #1e3a8a;
+        text-align: center;
+        border-radius: 8px;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .game-modal h2 {
+        color: #00ffd0;
+        text-shadow: 2px 2px 4px #000000;
+        font-size: 16px;
+        margin-bottom: 15px;
+      }
+
+      .difficulty-buttons {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-top: 15px;
+        width: 100%;
+        align-items: stretch;
+      }
+
+      .difficulty-btn {
+        padding: 10px 20px;
+        border: 3px solid;
+        font-size: 10px;
+        cursor: pointer;
+        box-shadow: 2px 2px 0px;
+        transition: all 0.1s;
+        font-family: "Press Start 2P", monospace;
+      }
+
+      .easy-btn {
+        background: linear-gradient(45deg, #51cf66, #45b049);
+        color: white;
+        border-color: #3d8b40;
+        box-shadow: 0 0 10px #2d5a2f;
+      }
+
+      .medium-btn {
+        background: linear-gradient(45deg, #ffd93d, #ffb700);
+        color: #8b4513;
+        border-color: #cc8800;
+        box-shadow: 0 0 10px #996600;
+      }
+
+      .hard-btn {
+        background: linear-gradient(45deg, #ff6b6b, #e55555);
+        color: white;
+        border-color: #cc4444;
+        box-shadow: 0 0 10px #aa3333;
+      }
+
+      .theme-selector {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+        margin-top: 10px;
+      }
+
+      .theme-option {
+        padding: 8px;
+        border: 3px solid;
+        cursor: pointer;
+        font-size: 8px;
+        text-align: center;
+        box-shadow: 2px 2px 0px;
+        transition: all 0.1s;
+        font-family: "Press Start 2P", monospace;
+      }
+
+      .character-selector {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+        margin-top: 10px;
+      }
+
+      .character-option {
+        padding: 6px;
+        border: 2px solid #ccc;
+        cursor: pointer;
+        font-size: 16px;
+        text-align: center;
+        background: rgba(255, 255, 255, 0.1);
+        transition: all 0.1s;
+        font-family: "Press Start 2P", monospace;
+      }
+
+      /* Character image styling */
+      .character-img {
+        image-rendering: crisp-edges !important;
+        width: 32px !important;
+        height: 32px !important;
+        object-fit: contain;
+        filter: drop-shadow(2px 2px 4px rgba(0, 0, 0, 0.5));
+      }
+
+      .footer {
+        position: fixed;
+        bottom: 10px;
+        left: 0;
+        right: 0;
+        text-align: center;
+        font-size: 10px;
+        color: #ffffff;
+        opacity: 0.7;
+        z-index: 15;
+      }
+
+      /* Ethereum_OS logo and links */
+      .ethos-branding {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        z-index: 20;
+        background: rgba(0, 0, 0, 0.8);
+        padding: 10px;
+        border-radius: 8px;
+        border: 2px solid #00ffd0;
+        box-shadow: 0 0 15px rgba(0, 255, 208, 0.4);
+      }
+
+      .ethos-logo {
+        font-size: 12px;
+        color: #00ffd0;
+        margin-bottom: 8px;
+        text-align: center;
+        font-weight: bold;
+        text-shadow: 0 0 5px #00ffd0;
+      }
+
+      .ethos-links {
+        display: flex;
+        gap: 8px;
+        justify-content: center;
+      }
+
+      .ethos-links a {
+        color: #00ffd0;
+        text-decoration: none;
+        font-size: 8px;
+        padding: 4px 8px;
+        border: 1px solid #00ffd0;
+        border-radius: 4px;
+        transition: all 0.3s ease;
+      }
+
+      .ethos-links a:hover {
+        background: rgba(0, 255, 208, 0.2);
+        text-shadow: 0 0 5px #00ffd0;
+      }
+
+      .social-links {
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+        margin-top: 10px;
+      }
+
+      /* Theme Variables - Updated with light blue main theme */
+      :root {
+        --theme-bg: #4dd2ff;
+        --theme-border: #00b8e6;
+        --theme-shadow: #0080a0;
+        --theme-wall: #0066cc;
+        --theme-path: #80e6ff;
+      }
+
+      .theme-fire-active {
+        --theme-bg: #ff6348;
+        --theme-border: #ff4757;
+        --theme-shadow: #e81828;
+        --theme-wall: #c23616;
+        --theme-path: #ff7675;
+      }
+
+      .theme-ice-active {
+        --theme-bg: #74b9ff;
+        --theme-border: #0984e3;
+        --theme-shadow: #2d3436;
+        --theme-wall: #2980b9;
+        --theme-path: #a5d6ff;
+      }
+
+      .theme-nature-active {
+        --theme-bg: #55a3ff;
+        --theme-border: #00b894;
+        --theme-shadow: #00695c;
+        --theme-wall: #26de81;
+        --theme-path: #81ecec;
+      }
+
+      @media (max-width: 768px) {
+        .game-container {
+          flex-direction: column;
+          align-items: center;
+          margin: 10px;
+        }
+
+        .game-board-container {
+          width: 320px;
+          height: 320px;
+        }
+
+        .game-info {
+          width: 320px;
+        }
+
+        .air-history-log {
+          max-height: 200px;
+          font-size: 10px;
+        }
+
+        .hint-btn {
+          font-size: 7px;
+          padding: 5px 8px;
+        }
+
+        .ethos-branding {
+          position: fixed;
+          bottom: 10px;
+          right: 10px;
+          padding: 8px;
+          font-size: 10px;
+        }
+
+        .particle {
+          width: 3px;
+          height: 3px;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .game-board-container {
+          width: 280px;
+          height: 280px;
+        }
+
+        .game-info {
+          width: 280px;
+        }
+
+        .air-history-log {
+          max-height: 150px;
+          font-size: 9px;
+        }
+      }
+    </style>
+    <audio id="bg-music" loop>
+      <source src="bg-music.mp3" type="audio/mpeg" />
+      <source src="bg-music.ogg" type="audio/ogg" />
+    </audio>
+  </head>
+  <body>
+    <!-- Background Particles -->
+    <div class="bg-particles" id="bg-particles"></div>
+
+    <!-- Top Bar -->
+    <div class="top-bar">
+      <div class="balance-container">
+        <div class="balance-icon"></div>
+        <span id="balance-amount">0</span> $AIR
+      </div>
+      <div class="game-actions">
+        <button class="pixel-btn" id="store-btn">STORE</button>
+        <button class="pixel-btn" id="new-game-btn">NEW GAME</button>
+        <button class="pixel-btn" id="how-to-play-btn">HOW TO PLAY</button>
+        <button class="mute-btn" id="mute-btn">🔊</button>
+      </div>
+    </div>
+
+    <!-- Header -->
+    <div class="game-title-container">
+      <h1
+        style="
+          color: #ffffff;
+          font-size: 28px;
+          margin-bottom: 10px;
+          text-shadow: 3px 3px 0px #000000;
+          letter-spacing: 2px;
+        "
+      >
+        ETHOS MAZE
+      </h1>
+      <div class="game-subtitle">
+        Navigate through pixelated mazes • Collect tokens • Earn $AIR • Buy
+        upgrades!
+      </div>
+    </div>
+
+    <!-- Game Container -->
+    <div class="game-container">
+      <div class="game-board-container">
+        <canvas id="game-board"></canvas>
+        <div class="click-to-start" id="click-to-start">CLICK TO START</div>
+        <!-- Difficulty Modal -->
+        <div class="game-modal" id="difficulty-modal" style="display: none">
+          <h2>SELECT DIFFICULTY</h2>
+          <p
+            style="
+              text-align: center;
+              font-size: 10px;
+              margin-bottom: 15px;
+              line-height: 1.4;
+            "
+          >
+            Choose your challenge level
+          </p>
+          <div class="difficulty-buttons">
+            <button
+              class="difficulty-btn easy-btn"
+              data-difficulty="easy"
+              style="margin-bottom: 10px"
+            >
+              🟢 EASY (1:30) - Reward: 30-50 $AIR
+            </button>
+            <button
+              class="difficulty-btn medium-btn"
+              data-difficulty="medium"
+              style="margin-bottom: 10px"
+            >
+              🟡 MEDIUM (1:00) - Reward: 50-80 $AIR
+            </button>
+            <button
+              class="difficulty-btn hard-btn"
+              data-difficulty="hard"
+              style="margin-bottom: 10px"
+            >
+              🔴 HARD (0:30) - Reward: 80-120 $AIR
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="game-info">
+        <div class="info-panel">
+          <div class="timer" id="timer">TIME: 01:30</div>
+          <div class="air-earned" id="air-earned">+0 $AIR</div>
+        </div>
+
+        <div class="info-panel hint-system">
+          <h3>HINT SYSTEM</h3>
+          <p style="font-size: 8px">Get path hints to exit</p>
+          <button class="hint-btn" id="hint-btn">USE HINT (50 $AIR)</button>
+        </div>
+
+        <div class="info-panel">
+          <h3>CURRENT CHARACTER</h3>
+          <div style="text-align: center; margin: 10px 0">
+            <img
+              id="current-character-img"
+              src="./logo-default.png"
+              class="character-img"
+              style="width: 56px; height: 56px; display: block; margin: 0 auto"
+            />
+            <div
+              id="current-character-emoji"
+              style="
+                font-size: 56px;
+                display: none;
+                text-align: center;
+                line-height: 56px;
+                text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+              "
+            ></div>
+          </div>
+        </div>
+
+        <div class="info-panel">
+          <h3 class="air-history-title">$AIR HISTORY</h3>
+          <div id="air-history-log" class="air-history-log"></div>
+        </div>
+      </div>
+      <!-- Penutup game-info -->
+    </div>
+    <!-- Penutup game-container -->
+
+    <!-- Ethereum_OS Branding -->
+    <div class="ethos-branding">
+      <div class="ethos-logo">Ethereum_OS</div>
+      <div class="ethos-links">
+        <a href="https://ethos.vision" target="_blank">Website</a>
+        <a href="https://x.com/ethereum_os" target="_blank">X</a>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+      <p>Powered by evans7049</p>
+      <div class="social-links">
+        <a href="https://x.com/evans7049" target="_blank">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="#1DA1F2">
+            <path
+              d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"
+            />
+          </svg>
+        </a>
+        <a href="https://t.me/unverifi" target="_blank">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="#26A5E4">
+            <path
+              d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221l-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.446 1.394c-.14.14-.26.26-.534.26l.213-3.053 5.56-5.022c.24-.213-.054-.334-.373-.12l-6.87 4.326-2.96-.924c-.64-.203-.658-.64.135-.954l11.57-4.458c.538-.196 1.006.13.832.94z"
+            />
+          </svg>
+        </a>
+      </div>
+    </div>
+
+    <!-- Store Modal -->
+    <div class="modal" id="store-modal">
+      <div class="modal-content">
+        <h2>PIXEL STORE</h2>
+
+        <div style="margin-bottom: 20px">
+          <h3 style="color: #2c5aa0; font-size: 12px; margin-bottom: 10px">
+            THEMES
+          </h3>
+          <div class="theme-selector">
+            <div
+              class="theme-option"
+              data-theme="fire"
+              data-price="100"
+              style="
+                background: linear-gradient(45deg, #ff4757, #ff3742);
+                color: white;
+                border-color: #ff2731;
+                box-shadow: 0 0 10px #e81828;
+              "
+            >
+              🔥 FIRE<br />100 $AIR
+            </div>
+            <div
+              class="theme-option"
+              data-theme="ice"
+              data-price="100"
+              style="
+                background: linear-gradient(45deg, #3742fa, #2f32e2);
+                color: white;
+                border-color: #2026d9;
+                box-shadow: 0 0 10px #1b1fc7;
+              "
+            >
+              ❄️ ICE<br />100 $AIR
+            </div>
+            <div
+              class="theme-option"
+              data-theme="nature"
+              data-price="100"
+              style="
+                background: linear-gradient(45deg, #2ed573, #26de81);
+                color: white;
+                border-color: #20bf6b;
+                box-shadow: 0 0 10px #1dd1a1;
+              "
+            >
+              🌿 NATURE<br />100 $AIR
+            </div>
+            <div
+              class="theme-option"
+              data-theme="default"
+              data-price="0"
+              style="
+                background: linear-gradient(45deg, #00ff41, #00cc33);
+                color: white;
+                border-color: #008822;
+                box-shadow: 0 0 10px #006622;
+              "
+            >
+              💚 DEFAULT<br />FREE
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-bottom: 20px">
+          <h3 style="color: #ffd700; font-size: 12px; margin-bottom: 10px">
+            CHARACTERS
+          </h3>
+          <div class="character-selector">
+            <div class="character-option" data-character="🟢" data-price="0">
+              🟢<br /><span style="font-size: 8px">FREE</span>
+            </div>
+            <div class="character-option" data-character="🔵" data-price="75">
+              🔵<br /><span style="font-size: 8px">75 $AIR</span>
+            </div>
+            <div class="character-option" data-character="🟡" data-price="75">
+              🟡<br /><span style="font-size: 8px">75 $AIR</span>
+            </div>
+            <div class="character-option" data-character="🟠" data-price="120">
+              🟠<br /><span style="font-size: 8px">120 $AIR</span>
+            </div>
+            <div class="character-option" data-character="🟣" data-price="120">
+              🟣<br /><span style="font-size: 8px">120 $AIR</span>
+            </div>
+            <div class="character-option" data-character="⭐" data-price="200">
+              ⭐<br /><span style="font-size: 8px">200 $AIR</span>
+            </div>
+          </div>
+        </div>
+
+        <button class="pixel-btn" id="close-store">CLOSE</button>
+      </div>
+    </div>
+
+    <!-- How to Play Modal -->
+    <div class="modal" id="how-to-play-modal">
+      <div class="modal-content">
+        <h2>HOW TO PLAY</h2>
+        <p>• Use ARROW KEYS or WASD to move</p>
+        <p>• Character auto-moves until 3-way junction</p>
+        <p>• Find the brown door (exit) before time runs out</p>
+        <p>• Collect gold tokens to earn $AIR rewards</p>
+        <p>• Use $AIR to buy hints, themes, and characters</p>
+        <p>• Higher difficulty = Better rewards!</p>
+        <button class="pixel-btn" id="close-how-to-play">GOT IT!</button>
+      </div>
+    </div>
+
+    <!-- Win Modal -->
+    <div class="modal" id="win-modal">
+      <div class="modal-content">
+        <h2>VICTORY!</h2>
+        <p>
+          Your code is on hold because the game developer has not yet received
+          the code!
+        </p>
+        <p id="win-reward">You earned +50 $AIR</p>
+        <button class="pixel-btn" id="play-again-btn">PLAY AGAIN</button>
+      </div>
+    </div>
+
+    <!-- Lose Modal -->
+    <div class="modal" id="lose-modal">
+      <div class="modal-content">
+        <h2>TIME'S UP!</h2>
+        <p>You didn't escape in time!</p>
+        <p id="lose-reward">You earned +10 $AIR from tokens</p>
+        <button class="pixel-btn" id="try-again-btn">TRY AGAIN</button>
+      </div>
+    </div>
+
+    <script>
+      // Game variables
+      const canvas = document.getElementById("game-board");
+      const ctx = canvas.getContext("2d");
+      ctx.imageSmoothingEnabled = false;
+
+      let cellSize = 20;
+      let rows = 15,
+        cols = 15; // Base size, will be adjusted per difficulty
+      let maze = [];
+      let player = { x: 1, y: 1 };
+      let lastDirection = null;
+      let exit = { x: 13, y: 13 };
+      let tokens = [];
+      let collectedTokens = 0;
+      let gameInterval;
+      let timeLeft = 90;
+      let isGameRunning = false;
+      let wallColor = "#2a1a4a";
+      let wallThickness = 2;
+      let currentDifficulty = "easy";
+      let hintPath = [];
+      let isAutoMoving = false;
+      let autoMoveDirection = null;
+      let lastMoveTime = 0;
+      let moveDelay = 200; // Movement delay based on difficulty
+      let characterSpeed = 0.6; // tiles per second, changes with difficulty
+      let hintsUsed = 0; // Track hints used per game
+      let maxHints = 3; // Maximum hints per difficulty
+
+      // Persistent data - using in-memory storage instead of localStorage
+      let gameData = {
+        totalAirEarned: 0,
+        ownedThemes: ["default"],
+        ownedCharacters: ["./logo-default.png"],
+        currentTheme: "default",
+        currentCharacter: "./logo-default.png",
+      };
+      let airHistory = [];
+
+      let isMuted = false;
+
+      function toggleMute() {
+        const bgMusic = document.getElementById("bg-music");
+        const muteBtn = document.getElementById("mute-btn");
+
+        isMuted = !isMuted;
+        if (bgMusic) {
+          bgMusic.muted = isMuted;
+          if (!isMuted && isGameRunning) {
+            // Try to play music when unmuted
+            bgMusic.play().catch((e) => console.log("Auto-play prevented"));
+          } else if (isMuted) {
+            bgMusic.pause();
+          }
+        }
+        muteBtn.textContent = isMuted ? "🔇" : "🔊";
+      }
+
+      // Start background music
+      function startBackgroundMusic() {
+        const bgMusic = document.getElementById("bg-music");
+        if (bgMusic && !isMuted) {
+          bgMusic.volume = 0.3; // Set volume to 30%
+          bgMusic.currentTime = 0;
+          bgMusic.play().catch((e) => {
+            console.log(
+              "Audio autoplay blocked by browser. User interaction required."
+            );
+          });
+        }
+      }
+
+      // Stop background music
+      function stopBackgroundMusic() {
+        const bgMusic = document.getElementById("bg-music");
+        if (bgMusic) {
+          bgMusic.pause();
+          bgMusic.currentTime = 0;
+        }
+      }
+
+      // DOM elements
+      const balanceElement = document.getElementById("balance-amount");
+      const timerElement = document.getElementById("timer");
+      const airEarnedElement = document.getElementById("air-earned");
+      const currentCharacterImg = document.getElementById(
+        "current-character-img"
+      );
+      const hintBtn = document.getElementById("hint-btn");
+      const clickToStartElement = document.getElementById("click-to-start");
+
+      // Initialize game
+      function init() {
+        canvas.width = 600;
+        canvas.height = 600;
+        cellSize = canvas.width / cols;
+
+        // Create background particles
+        createBackgroundParticles();
+
+        updateBalance();
+        updateTheme();
+
+        // Initialize character display
+        const charImg = document.getElementById("current-character-img");
+        const charEmoji = document.getElementById("current-character-emoji");
+        if (charImg && charEmoji) {
+          if (gameData.currentCharacter.includes(".png")) {
+            charImg.src = gameData.currentCharacter;
+            charImg.style.display = "block";
+            charEmoji.style.display = "none";
+          } else {
+            charImg.style.display = "none";
+            charEmoji.style.display = "block";
+            charEmoji.textContent = gameData.currentCharacter;
+          }
+        }
+      }
+
+      // Create animated background particles
+      function createBackgroundParticles() {
+        const particleContainer = document.getElementById("bg-particles");
+        const particleCount = 20;
+
+        for (let i = 0; i < particleCount; i++) {
+          const particle = document.createElement("div");
+          particle.className = "particle";
+          particle.style.left = Math.random() * 100 + "%";
+          particle.style.top = Math.random() * 100 + "%";
+          particle.style.animationDelay = Math.random() * 6 + "s";
+          particle.style.animationDuration = Math.random() * 3 + 3 + "s";
+          particleContainer.appendChild(particle);
+        }
+      }
+
+      // Update balance display
+      function updateBalance() {
+        balanceElement.textContent = gameData.totalAirEarned;
+      }
+      function logAirUsage(reason, amount) {
+        const timestamp = new Date().toLocaleTimeString();
+        airHistory.push({ time: timestamp, reason, amount });
+
+        // Maksimal 10 log terakhir disimpan
+        if (airHistory.length > 10) airHistory.shift();
+
+        updateAirHistoryDisplay();
+      }
+      function updateAirHistoryDisplay() {
+        const logElement = document.getElementById("air-history-log");
+        if (!logElement) return;
+
+        logElement.innerHTML = airHistory
+          .map(
+            (entry) =>
+              `<div style="font-size: 10px;">[${entry.time}] - ${entry.reason} (-${entry.amount} $AIR)</div>`
+          )
+          .join("");
+      }
+
+      // Update theme
+      function updateTheme() {
+        document.body.className =
+          gameData.currentTheme !== "default"
+            ? `theme-${gameData.currentTheme}-active`
+            : "";
+
+        const themeCharacters = {
+          fire: "🔥",
+          ice: "❄️",
+          nature: "🌿",
+          default: "./logo-default.png",
+        };
+
+        if (themeCharacters[gameData.currentTheme]) {
+          gameData.currentCharacter = themeCharacters[gameData.currentTheme];
+
+          // Update gambar karakter
+          const charImg = document.getElementById("current-character-img");
+          const charEmoji = document.getElementById("current-character-emoji");
+          if (charImg && charEmoji) {
+            if (gameData.currentCharacter.includes(".png")) {
+              charImg.src = gameData.currentCharacter;
+              charImg.style.display = "block";
+              charEmoji.style.display = "none";
+            } else {
+              charImg.style.display = "none";
+              charEmoji.style.display = "block";
+              charEmoji.textContent = gameData.currentCharacter;
+            }
+          }
+
+          if (isGameRunning) drawMaze();
+        }
+      }
+      // Generate simple maze
+      // === 1. CLASS CELL ===
+      class MazeCell {
+        constructor(x, y) {
+          this.x = x;
+          this.y = y;
+          this.visited = false;
+          this.walls = [true, true, true, true]; // top, right, bottom, left
+        }
+
+        getUnvisitedNeighbors(grid) {
+          const neighbors = [];
+          const directions = [
+            [0, -1], // top
+            [1, 0], // right
+            [0, 1], // bottom
+            [-1, 0], // left
+          ];
+          directions.forEach(([dx, dy], i) => {
+            const nx = this.x + dx;
+            const ny = this.y + dy;
+            if (nx >= 0 && nx < cols && ny >= 0 && ny < rows) {
+              const neighbor = grid[ny][nx];
+              if (!neighbor.visited) {
+                neighbors.push({ cell: neighbor, dir: i });
+              }
+            }
+          });
+          return neighbors;
+        }
+      }
+
+      // === 2. CONFIGURE MAZE DIMENSIONS & PROPERTIES BY DIFFICULTY ===
+      function configureMazeDifficulty(difficulty) {
+        switch (difficulty) {
+          case "easy":
+            rows = 11;
+            cols = 11; // Small maze for easier navigation
+            characterSpeed = 0.8; // 0.8 tiles/second - slightly faster but still manageable
+            moveDelay = Math.floor(1000 / (characterSpeed * 1.5)); // Convert to movement delay
+            wallColor = "#87CEEB";
+            wallThickness = 4;
+            maxHints = 3;
+            timeLeft = 90; // 1:30 minutes
+            break;
+          case "medium":
+            rows = 17;
+            cols = 17; // Medium maze with more complexity
+            characterSpeed = 1.3; // 1.3 tiles/second - faster balanced speed
+            moveDelay = Math.floor(1000 / (characterSpeed * 1.5));
+            wallColor = "#2980b9";
+            wallThickness = 5;
+            maxHints = 2;
+            timeLeft = 75; // 1:15 minutes (75 seconds)
+            break;
+          case "hard":
+            rows = 23;
+            cols = 23; // Large complex maze
+            characterSpeed = 1.8; // 1.8 tiles/second - faster and more challenging
+            moveDelay = Math.floor(1000 / (characterSpeed * 1.5));
+            wallColor = "#2c3e50";
+            wallThickness = 3;
+            maxHints = 1;
+            timeLeft = 60; // 1:00 minute (60 seconds)
+            break;
+        }
+
+        // Ensure dimensions are odd for proper maze generation
+        if (rows % 2 === 0) rows++;
+        if (cols % 2 === 0) cols++;
+
+        // Calculate optimal cell size
+        const maxCanvasSize = 600;
+        cellSize = Math.floor(maxCanvasSize / Math.max(rows, cols));
+
+        // Update canvas dimensions
+        canvas.width = cols * cellSize;
+        canvas.height = rows * cellSize;
+
+        // Set start and exit positions
+        player = { x: 1, y: 1 };
+        exit = { x: cols - 2, y: rows - 2 };
+
+        console.log(
+          `Configured ${difficulty}: ${rows}x${cols}, speed: ${characterSpeed} t/s, delay: ${moveDelay}ms`
+        );
+      }
+
+      // === 3. RANDOM MAZE GENERATION WITH RECURSIVE BACKTRACKING ===
+      function generateMaze(difficulty) {
+        // Configure maze properties first
+        configureMazeDifficulty(difficulty);
+
+        // Initialize empty grid
+        initializeMazeGrid();
+
+        // Generate random maze using recursive backtracking
+        generateRecursiveBacktrackingMaze();
+
+        // Apply difficulty-specific modifications
+        applyDifficultyModifications(difficulty);
+
+        // Ensure maze is always solvable
+        ensureMazeSolvable();
+
+        console.log(
+          `Generated ${difficulty} maze: ${rows}x${cols} with ${countOpenCells()} open cells`
+        );
+      }
+
+      // Initialize maze grid with all walls
+      function initializeMazeGrid() {
+        maze = [];
+        for (let y = 0; y < rows; y++) {
+          maze[y] = [];
+          for (let x = 0; x < cols; x++) {
+            maze[y][x] = new MazeCell(x, y);
+          }
+        }
+      }
+
+      // Generate maze using recursive backtracking algorithm
+      function generateRecursiveBacktrackingMaze() {
+        const stack = [];
+        const startCell = maze[1][1]; // Start from top-left corner (odd coordinates)
+        startCell.visited = true;
+        stack.push(startCell);
+
+        while (stack.length > 0) {
+          const currentCell = stack[stack.length - 1]; // Peek at top
+          const unvisitedNeighbors = getUnvisitedNeighbors(
+            currentCell.x,
+            currentCell.y
+          );
+
+          if (unvisitedNeighbors.length > 0) {
+            // Choose random unvisited neighbor
+            const randomNeighbor =
+              unvisitedNeighbors[
+                Math.floor(Math.random() * unvisitedNeighbors.length)
+              ];
+            const neighborCell = maze[randomNeighbor.y][randomNeighbor.x];
+
+            // Remove wall between current cell and chosen neighbor
+            removeWallBetweenCells(currentCell, neighborCell);
+
+            // Mark neighbor as visited and push to stack
+            neighborCell.visited = true;
+            stack.push(neighborCell);
+          } else {
+            // No unvisited neighbors - backtrack
+            stack.pop();
+          }
+        }
+      }
+
+      // Get unvisited neighbors at distance 2 (proper maze generation)
+      function getUnvisitedNeighbors(x, y) {
+        const neighbors = [];
+        const directions = [
+          { x: 0, y: -2 }, // North
+          { x: 2, y: 0 }, // East
+          { x: 0, y: 2 }, // South
+          { x: -2, y: 0 }, // West
+        ];
+
+        directions.forEach((dir) => {
+          const newX = x + dir.x;
+          const newY = y + dir.y;
+
+          // Check bounds and if cell is unvisited
+          if (newX >= 1 && newX < cols - 1 && newY >= 1 && newY < rows - 1) {
+            if (!maze[newY][newX].visited) {
+              neighbors.push({ x: newX, y: newY });
+            }
+          }
+        });
+
+        return neighbors;
+      }
+
+      // Remove wall between two cells (including intermediate cell)
+      function removeWallBetweenCells(cell1, cell2) {
+        const dx = cell2.x - cell1.x;
+        const dy = cell2.y - cell1.y;
+
+        // Calculate intermediate cell coordinates
+        const midX = cell1.x + dx / 2;
+        const midY = cell1.y + dy / 2;
+
+        // Remove walls based on direction
+        if (dx === 2) {
+          // Moving East
+          cell1.walls[1] = false; // Remove right wall of cell1
+          cell2.walls[3] = false; // Remove left wall of cell2
+          maze[midY][midX].visited = true; // Mark intermediate cell as visited
+          maze[midY][midX].walls[1] = false;
+          maze[midY][midX].walls[3] = false;
+        } else if (dx === -2) {
+          // Moving West
+          cell1.walls[3] = false; // Remove left wall of cell1
+          cell2.walls[1] = false; // Remove right wall of cell2
+          maze[midY][midX].visited = true;
+          maze[midY][midX].walls[1] = false;
+          maze[midY][midX].walls[3] = false;
+        } else if (dy === 2) {
+          // Moving South
+          cell1.walls[2] = false; // Remove bottom wall of cell1
+          cell2.walls[0] = false; // Remove top wall of cell2
+          maze[midY][midX].visited = true;
+          maze[midY][midX].walls[0] = false;
+          maze[midY][midX].walls[2] = false;
+        } else if (dy === -2) {
+          // Moving North
+          cell1.walls[0] = false; // Remove top wall of cell1
+          cell2.walls[2] = false; // Remove bottom wall of cell2
+          maze[midY][midX].visited = true;
+          maze[midY][midX].walls[0] = false;
+          maze[midY][midX].walls[2] = false;
+        }
+      }
+
+      // Apply difficulty-specific modifications to maze
+      function applyDifficultyModifications(difficulty) {
+        switch (difficulty) {
+          case "easy":
+            // Add 40% more openings for easier navigation
+            addRandomOpenings(0.4);
+            // Remove 50% of dead ends
+            removeDeadEnds(0.5);
+            // Create wider paths occasionally
+            createWiderPaths(0.3);
+            break;
+
+          case "medium":
+            // Moderate modifications - 20% more openings
+            addRandomOpenings(0.2);
+            // Remove 25% of dead ends
+            removeDeadEnds(0.25);
+            break;
+
+          case "hard":
+            // Keep complex structure, maybe add strategic dead ends
+            // Add fewer openings (10%)
+            addRandomOpenings(0.1);
+            // Add some false paths
+            addFalsePaths(0.15);
+            break;
+        }
+      }
+
+      // Add random openings to make navigation easier
+      function addRandomOpenings(probability) {
+        for (let y = 1; y < rows - 1; y++) {
+          for (let x = 1; x < cols - 1; x++) {
+            if (maze[y][x].visited && Math.random() < probability) {
+              // Try to open a random wall
+              const wallDirections = [0, 1, 2, 3]; // top, right, bottom, left
+              const randomWall =
+                wallDirections[
+                  Math.floor(Math.random() * wallDirections.length)
+                ];
+
+              if (maze[y][x].walls[randomWall]) {
+                // Get neighbor position
+                const neighbors = [
+                  { x: 0, y: -1 }, // North
+                  { x: 1, y: 0 }, // East
+                  { x: 0, y: 1 }, // South
+                  { x: -1, y: 0 }, // West
+                ];
+
+                const neighbor = neighbors[randomWall];
+                const newX = x + neighbor.x;
+                const newY = y + neighbor.y;
+
+                // Check if neighbor is valid
+                if (newX >= 0 && newX < cols && newY >= 0 && newY < rows) {
+                  // Open both walls
+                  maze[y][x].walls[randomWall] = false;
+                  maze[newY][newX].walls[(randomWall + 2) % 4] = false;
+                  maze[newY][newX].visited = true;
+                }
+              }
+            }
+          }
+        }
+      }
+
+      // Remove dead ends to make maze easier
+      function removeDeadEnds(probability) {
+        for (let y = 1; y < rows - 1; y++) {
+          for (let x = 1; x < cols - 1; x++) {
+            if (maze[y][x].visited && Math.random() < probability) {
+              const openWallCount = maze[y][x].walls.filter(
+                (wall) => !wall
+              ).length;
+
+              // If this is a dead end (only one opening)
+              if (openWallCount === 1) {
+                // Find a closed wall to open
+                const closedWalls = [];
+                maze[y][x].walls.forEach((wall, index) => {
+                  if (wall) closedWalls.push(index);
+                });
+
+                if (closedWalls.length > 0) {
+                  const randomWall =
+                    closedWalls[Math.floor(Math.random() * closedWalls.length)];
+                  openWallInDirection(x, y, randomWall);
+                }
+              }
+            }
+          }
+        }
+      }
+
+      // Create wider paths for easier navigation
+      function createWiderPaths(probability) {
+        for (let y = 1; y < rows - 1; y++) {
+          for (let x = 1; x < cols - 1; x++) {
+            if (maze[y][x].visited && Math.random() < probability) {
+              // Try to widen current path by opening adjacent walls
+              const directions = [0, 1, 2, 3];
+              directions.forEach((dir) => {
+                if (Math.random() < 0.5) {
+                  // 50% chance for each direction
+                  openWallInDirection(x, y, dir);
+                }
+              });
+            }
+          }
+        }
+      }
+
+      // Add false paths for hard difficulty
+      function addFalsePaths(probability) {
+        for (let y = 1; y < rows - 1; y++) {
+          for (let x = 1; x < cols - 1; x++) {
+            if (maze[y][x].visited && Math.random() < probability) {
+              // Create short dead-end branches
+              const directions = [0, 1, 2, 3];
+              const randomDir =
+                directions[Math.floor(Math.random() * directions.length)];
+
+              // Create 2-3 cell deep false path
+              createFalseBranch(
+                x,
+                y,
+                randomDir,
+                Math.floor(Math.random() * 2) + 2
+              );
+            }
+          }
+        }
+      }
+
+      // Create a false branch (dead-end path)
+      function createFalseBranch(startX, startY, direction, length) {
+        const neighbors = [
+          { x: 0, y: -1 }, // North
+          { x: 1, y: 0 }, // East
+          { x: 0, y: 1 }, // South
+          { x: -1, y: 0 }, // West
+        ];
+
+        let currentX = startX;
+        let currentY = startY;
+
+        for (let i = 0; i < length; i++) {
+          const dir = neighbors[direction];
+          const nextX = currentX + dir.x;
+          const nextY = currentY + dir.y;
+
+          // Check bounds
+          if (
+            nextX <= 0 ||
+            nextX >= cols - 1 ||
+            nextY <= 0 ||
+            nextY >= rows - 1
+          )
+            break;
+
+          // Open wall and continue
+          openWallInDirection(currentX, currentY, direction);
+          currentX = nextX;
+          currentY = nextY;
+        }
+      }
+
+      // Open wall in specified direction
+      function openWallInDirection(x, y, direction) {
+        const neighbors = [
+          { x: 0, y: -1 }, // North
+          { x: 1, y: 0 }, // East
+          { x: 0, y: 1 }, // South
+          { x: -1, y: 0 }, // West
+        ];
+
+        const neighbor = neighbors[direction];
+        const newX = x + neighbor.x;
+        const newY = y + neighbor.y;
+
+        // Check bounds
+        if (newX >= 0 && newX < cols && newY >= 0 && newY < rows) {
+          // Open walls on both sides
+          maze[y][x].walls[direction] = false;
+          maze[newY][newX].walls[(direction + 2) % 4] = false;
+          maze[newY][newX].visited = true;
+        }
+      }
+
+      // Count total open cells in maze
+      function countOpenCells() {
+        let count = 0;
+        for (let y = 0; y < rows; y++) {
+          for (let x = 0; x < cols; x++) {
+            if (maze[y][x].visited) count++;
+          }
+        }
+        return count;
+      }
+
+      // Ensure maze is solvable
+      function ensureMazeSolvable() {
+        if (!validateMazeSolvable(player.x, player.y, exit.x, exit.y)) {
+          console.log("Maze not solvable - applying fixes...");
+
+          // Ensure exit is accessible
+          ensureExitAccessible(exit.x, exit.y);
+
+          // Create emergency path if still not solvable
+          if (!validateMazeSolvable(player.x, player.y, exit.x, exit.y)) {
+            console.log("Creating emergency path...");
+            createDirectPathFallback();
+          }
+        }
+      }
+
+      // Validate that maze has a solvable path using BFS
+      function validateMazeSolvable(startX, startY, exitX, exitY) {
+        const queue = [{ x: startX, y: startY }];
+        const visited = new Set();
+
+        while (queue.length > 0) {
+          const { x, y } = queue.shift();
+          const key = `${x},${y}`;
+
+          if (visited.has(key)) continue;
+          visited.add(key);
+
+          // Found the exit!
+          if (x === exitX && y === exitY) {
+            return true;
+          }
+
+          // Check all possible directions
+          const directions = getAvailableDirections(x, y);
+          for (const dir of directions) {
+            const newX = x + dir.x;
+            const newY = y + dir.y;
+            const newKey = `${newX},${newY}`;
+
+            if (
+              !visited.has(newKey) &&
+              newX >= 0 &&
+              newX < cols &&
+              newY >= 0 &&
+              newY < rows
+            ) {
+              queue.push({ x: newX, y: newY });
+            }
+          }
+        }
+
+        return false; // No path found
+      }
+
+      // Ensure exit is always accessible by clearing at least one wall around it
+      function ensureExitAccessible(exitX, exitY) {
+        // Get all directions around exit
+        const directions = [
+          { x: 0, y: -1, wallIndex: 0 }, // North
+          { x: 1, y: 0, wallIndex: 1 }, // East
+          { x: 0, y: 1, wallIndex: 2 }, // South
+          { x: -1, y: 0, wallIndex: 3 }, // West
+        ];
+
+        let accessibleSides = 0;
+
+        // Count how many sides are already accessible
+        directions.forEach((dir) => {
+          if (canMove(exitX, exitY, dir.x, dir.y)) {
+            accessibleSides++;
+          }
+        });
+
+        // If no accessible sides, force open at least one
+        if (accessibleSides === 0) {
+          // Try to open the most logical sides first (west or north for easier access)
+          const preferredDirs = [
+            { x: -1, y: 0, wallIndex: 3 }, // West (left)
+            { x: 0, y: -1, wallIndex: 0 }, // North (up)
+            { x: 1, y: 0, wallIndex: 1 }, // East (right)
+            { x: 0, y: 1, wallIndex: 2 }, // South (down)
+          ];
+
+          for (const dir of preferredDirs) {
+            const neighborX = exitX + dir.x;
+            const neighborY = exitY + dir.y;
+
+            // Check if neighbor exists and is valid
+            if (
+              neighborX > 0 &&
+              neighborX < cols - 1 &&
+              neighborY > 0 &&
+              neighborY < rows - 1
+            ) {
+              if (
+                maze[neighborY] &&
+                maze[neighborY][neighborX] &&
+                maze[neighborY][neighborX].visited
+              ) {
+                // Open the wall between exit and this neighbor
+                maze[exitY][exitX].walls[dir.wallIndex] = false;
+                maze[neighborY][neighborX].walls[
+                  (dir.wallIndex + 2) % 4
+                ] = false;
+                break;
+              }
+            }
+          }
+        }
+      }
+
+      // Fallback: Create a simple direct path if maze generation keeps failing
+      function createDirectPathFallback() {
+        // Reset maze walls first
+        for (let y = 0; y < rows; y++) {
+          for (let x = 0; x < cols; x++) {
+            if (maze[y] && maze[y][x]) {
+              maze[y][x].walls = [true, true, true, true];
+              maze[y][x].visited = false;
+            }
+          }
+        }
+
+        // Create simple L-shaped path from start to exit
+        let currentX = player.x;
+        let currentY = player.y;
+
+        maze[currentY][currentX].visited = true;
+
+        // Move right until we reach exit X coordinate
+        while (currentX < exit.x) {
+          maze[currentY][currentX].walls[1] = false; // Remove right wall
+          maze[currentY][currentX].visited = true;
+          currentX++;
+          if (currentX < cols) {
+            maze[currentY][currentX].walls[3] = false; // Remove left wall of next cell
+            maze[currentY][currentX].visited = true;
+          }
+        }
+
+        // Move down until we reach exit Y coordinate
+        while (currentY < exit.y) {
+          maze[currentY][currentX].walls[2] = false; // Remove bottom wall
+          maze[currentY][currentX].visited = true;
+          currentY++;
+          if (currentY < rows) {
+            maze[currentY][currentX].walls[0] = false; // Remove top wall of next cell
+            maze[currentY][currentX].visited = true;
+          }
+        }
+
+        // Ensure exit is marked as visited
+        maze[exit.y][exit.x].visited = true;
+      }
+
+      // Generate Easy Maze - Very open with clear paths using Binary Tree algorithm
+      function generateEasyMaze() {
+        // First, mark all odd coordinates as visited (create basic grid)
+        for (let y = 1; y < rows - 1; y += 2) {
+          for (let x = 1; x < cols - 1; x += 2) {
+            maze[y][x].visited = true;
+          }
+        }
+
+        // Binary Tree algorithm - for each cell, connect either North or East (very predictable)
+        for (let y = 1; y < rows - 1; y += 2) {
+          for (let x = 1; x < cols - 1; x += 2) {
+            let directions = [];
+
+            // Can we go North (up)?
+            if (y > 1) {
+              directions.push("north");
+            }
+
+            // Can we go East (right)?
+            if (x < cols - 2) {
+              directions.push("east");
+            }
+
+            // If we have options, choose one (this creates the binary tree pattern)
+            if (directions.length > 0) {
+              // Bias towards east for more horizontal paths (easier to navigate)
+              let chosen =
+                Math.random() > 0.3
+                  ? "east"
+                  : directions[Math.floor(Math.random() * directions.length)];
+
+              if (chosen === "north" && y > 1) {
+                // Connect to north cell
+                maze[y][x].walls[0] = false; // remove top wall
+                maze[y - 1][x].visited = true;
+                maze[y - 1][x].walls[0] = false;
+                maze[y - 1][x].walls[2] = false;
+                maze[y - 2][x].walls[2] = false; // remove bottom wall of north cell
+              } else if (chosen === "east" && x < cols - 2) {
+                // Connect to east cell
+                maze[y][x].walls[1] = false; // remove right wall
+                maze[y][x + 1].visited = true;
+                maze[y][x + 1].walls[1] = false;
+                maze[y][x + 1].walls[3] = false;
+                maze[y][x + 2].walls[3] = false; // remove left wall of east cell
+              }
+            }
+          }
+        }
+
+        // Add extra openings to make it even easier (remove random walls)
+        for (let y = 1; y < rows - 1; y += 2) {
+          for (let x = 1; x < cols - 1; x += 2) {
+            // 40% chance to create additional openings
+            if (Math.random() > 0.6) {
+              // Try to open south wall if possible
+              if (y < rows - 3 && maze[y + 2] && maze[y + 2][x]) {
+                maze[y][x].walls[2] = false;
+                maze[y + 1][x].visited = true;
+                maze[y + 1][x].walls[0] = false;
+                maze[y + 1][x].walls[2] = false;
+                maze[y + 2][x].walls[0] = false;
+              }
+            }
+
+            // Another 30% chance to open west wall
+            if (Math.random() > 0.7) {
+              if (x > 2 && maze[y][x - 2]) {
+                maze[y][x].walls[3] = false;
+                maze[y][x - 1].visited = true;
+                maze[y][x - 1].walls[1] = false;
+                maze[y][x - 1].walls[3] = false;
+                maze[y][x - 2].walls[1] = false;
+              }
+            }
+          }
+        }
+
+        // Create a clear main path from start area to end area
+        createMainPathEasy();
+      }
+
+      // Create a guaranteed main path for Easy mode
+      function createMainPathEasy() {
+        let currentX = 1,
+          currentY = 1;
+        let targetX = cols - 2,
+          targetY = rows - 2;
+
+        // Create a clear path with preference for straight lines
+        while (currentX < targetX || currentY < targetY) {
+          maze[currentY][currentX].visited = true;
+
+          let moveRight = currentX < targetX;
+          let moveDown = currentY < targetY;
+
+          // Prefer moving in straight lines (80% chance to continue same direction)
+          if (moveRight && moveDown) {
+            // Choose based on distance remaining
+            let xDistance = targetX - currentX;
+            let yDistance = targetY - currentY;
+
+            if (xDistance > yDistance) {
+              moveDown = false; // Move right
+            } else {
+              moveRight = false; // Move down
+            }
+          }
+
+          if (moveRight && currentX < cols - 2) {
+            // Clear path to the right
+            maze[currentY][currentX].walls[1] = false;
+            maze[currentY][currentX + 1].visited = true;
+            maze[currentY][currentX + 1].walls[1] = false;
+            maze[currentY][currentX + 1].walls[3] = false;
+            if (currentX + 2 < cols) {
+              maze[currentY][currentX + 2].walls[3] = false;
+            }
+            currentX += 2;
+          } else if (moveDown && currentY < rows - 2) {
+            // Clear path downward
+            maze[currentY][currentX].walls[2] = false;
+            maze[currentY + 1][currentX].visited = true;
+            maze[currentY + 1][currentX].walls[0] = false;
+            maze[currentY + 1][currentX].walls[2] = false;
+            if (currentY + 2 < rows) {
+              maze[currentY + 2][currentX].walls[0] = false;
+            }
+            currentY += 2;
+          } else {
+            break; // Safety break
+          }
+        }
+      }
+
+      // Validate that maze has a solvable path using BFS
+      function validateMazeSolvable(startX, startY, exitX, exitY) {
+        const queue = [{ x: startX, y: startY }];
+        const visited = new Set();
+
+        while (queue.length > 0) {
+          const { x, y } = queue.shift();
+          const key = `${x},${y}`;
+
+          if (visited.has(key)) continue;
+          visited.add(key);
+
+          // Found the exit!
+          if (x === exitX && y === exitY) {
+            return true;
+          }
+
+          // Check all possible directions
+          const directions = getAvailableDirections(x, y);
+          for (const dir of directions) {
+            const newX = x + dir.x;
+            const newY = y + dir.y;
+            const newKey = `${newX},${newY}`;
+
+            if (
+              !visited.has(newKey) &&
+              newX >= 0 &&
+              newX < cols &&
+              newY >= 0 &&
+              newY < rows
+            ) {
+              queue.push({ x: newX, y: newY });
+            }
+          }
+        }
+
+        return false; // No path found
+      }
+
+      // Ensure exit is always accessible by clearing at least one wall around it
+      function ensureExitAccessible(exitX, exitY) {
+        // Get all directions around exit
+        const directions = [
+          { x: 0, y: -1, wallIndex: 0 }, // North
+          { x: 1, y: 0, wallIndex: 1 }, // East
+          { x: 0, y: 1, wallIndex: 2 }, // South
+          { x: -1, y: 0, wallIndex: 3 }, // West
+        ];
+
+        let accessibleSides = 0;
+
+        // Count how many sides are already accessible
+        directions.forEach((dir) => {
+          if (canMove(exitX, exitY, dir.x, dir.y)) {
+            accessibleSides++;
+          }
+        });
+
+        // If no accessible sides, force open at least one
+        if (accessibleSides === 0) {
+          // Try to open the most logical sides first (west or north for easier access)
+          const preferredDirs = [
+            { x: -1, y: 0, wallIndex: 3 }, // West (left)
+            { x: 0, y: -1, wallIndex: 0 }, // North (up)
+            { x: 1, y: 0, wallIndex: 1 }, // East (right)
+            { x: 0, y: 1, wallIndex: 2 }, // South (down)
+          ];
+
+          for (const dir of preferredDirs) {
+            const neighborX = exitX + dir.x;
+            const neighborY = exitY + dir.y;
+
+            // Check if neighbor exists and is valid
+            if (
+              neighborX > 0 &&
+              neighborX < cols - 1 &&
+              neighborY > 0 &&
+              neighborY < rows - 1
+            ) {
+              if (
+                maze[neighborY] &&
+                maze[neighborY][neighborX] &&
+                maze[neighborY][neighborX].visited
+              ) {
+                // Open the wall between exit and this neighbor
+                maze[exitY][exitX].walls[dir.wallIndex] = false;
+                maze[neighborY][neighborX].walls[
+                  (dir.wallIndex + 2) % 4
+                ] = false;
+                break;
+              }
+            }
+          }
+        }
+      }
+
+      // Enhanced maze generation with validation for Easy mode
+      function generateValidatedEasyMaze() {
+        let attempts = 0;
+        const maxAttempts = 10;
+
+        do {
+          // Generate the maze
+          generateEasyMaze();
+
+          // Ensure exit is accessible
+          ensureExitAccessible(exit.x, exit.y);
+
+          // Validate if maze is solvable
+          if (validateMazeSolvable(player.x, player.y, exit.x, exit.y)) {
+            break; // Maze is valid!
+          }
+
+          attempts++;
+          console.log(
+            `Maze attempt ${attempts}: Not solvable, regenerating...`
+          );
+        } while (attempts < maxAttempts);
+
+        // If still not valid after max attempts, create a simple direct path
+        if (attempts >= maxAttempts) {
+          console.log("Creating fallback direct path...");
+          createDirectPathFallback();
+        }
+      }
+
+      // Fallback: Create a simple direct path if maze generation keeps failing
+      function createDirectPathFallback() {
+        // Reset maze walls first
+        for (let y = 0; y < rows; y++) {
+          for (let x = 0; x < cols; x++) {
+            if (maze[y] && maze[y][x]) {
+              maze[y][x].walls = [true, true, true, true];
+              maze[y][x].visited = false;
+            }
+          }
+        }
+
+        // Create simple L-shaped path from start to exit
+        let currentX = player.x;
+        let currentY = player.y;
+
+        maze[currentY][currentX].visited = true;
+
+        // Move right until we reach exit X coordinate
+        while (currentX < exit.x) {
+          maze[currentY][currentX].walls[1] = false; // Remove right wall
+          maze[currentY][currentX].visited = true;
+          currentX++;
+          if (currentX < cols) {
+            maze[currentY][currentX].walls[3] = false; // Remove left wall of next cell
+            maze[currentY][currentX].visited = true;
+          }
+        }
+
+        // Move down until we reach exit Y coordinate
+        while (currentY < exit.y) {
+          maze[currentY][currentX].walls[2] = false; // Remove bottom wall
+          maze[currentY][currentX].visited = true;
+          currentY++;
+          if (currentY < rows) {
+            maze[currentY][currentX].walls[0] = false; // Remove top wall of next cell
+            maze[currentY][currentX].visited = true;
+          }
+        }
+
+        // Ensure exit is marked as visited
+        maze[exit.y][exit.x].visited = true;
+      }
+
+      // Generate Medium Maze - Mixed paths and dead ends
+      function generateMediumMaze() {
+        const stack = [];
+        const start = maze[1][1];
+        start.visited = true;
+        stack.push(start);
+
+        while (stack.length > 0) {
+          const current = stack.pop();
+          const neighbors = current.getUnvisitedNeighbors(maze);
+
+          if (neighbors.length > 0) {
+            stack.push(current);
+
+            // Sometimes create multiple branches
+            const branchCount = Math.random() > 0.7 ? 2 : 1;
+            for (let i = 0; i < Math.min(branchCount, neighbors.length); i++) {
+              const { cell: next, dir } =
+                neighbors[Math.floor(Math.random() * neighbors.length)];
+              current.walls[dir] = false;
+              next.walls[(dir + 2) % 4] = false;
+              next.visited = true;
+              if (i === 0) stack.push(next);
+            }
+          }
+        }
+      }
+
+      // Generate Hard Maze - Narrow paths, many dead ends
+      function generateHardMaze() {
+        const stack = [];
+        const start = maze[1][1];
+        start.visited = true;
+        stack.push(start);
+
+        while (stack.length > 0) {
+          const current = stack.pop();
+          const neighbors = current.getUnvisitedNeighbors(maze);
+
+          if (neighbors.length > 0) {
+            stack.push(current);
+
+            // Create fewer connections, more twisting paths
+            const { cell: next, dir } = neighbors[0]; // Take first neighbor for more linear paths
+            current.walls[dir] = false;
+            next.walls[(dir + 2) % 4] = false;
+            next.visited = true;
+            stack.push(next);
+
+            // Add extra dead ends randomly
+            if (Math.random() > 0.8 && neighbors.length > 1) {
+              const { cell: deadEnd, dir: deadDir } = neighbors[1];
+              current.walls[deadDir] = false;
+              deadEnd.walls[(deadDir + 2) % 4] = false;
+              deadEnd.visited = true;
+              // Don't add to stack - creates dead end
+            }
+          }
+        }
+      }
+
+      // Set player and exit positions based on difficulty
+      function setPlayerAndExit(difficulty) {
+        let pathableCells = [];
+        for (let y = 1; y < rows - 1; y++) {
+          for (let x = 1; x < cols - 1; x++) {
+            const cell = maze[y][x];
+            if (cell.visited) {
+              pathableCells.push({ x, y });
+            }
+          }
+        }
+
+        function distance(a, b) {
+          return Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
+        }
+
+        // Position based on difficulty
+        switch (difficulty) {
+          case "easy":
+            player = { x: 1, y: 1 }; // Fixed start at top-left
+            exit = { x: cols - 2, y: rows - 2 }; // Fixed end at bottom-right
+            // Ensure start and exit positions are properly connected
+            maze[player.y][player.x].visited = true;
+            maze[exit.y][exit.x].visited = true;
+            break;
+          case "medium":
+            player =
+              pathableCells[
+                Math.floor(Math.random() * (pathableCells.length / 3))
+              ];
+            let mediumCandidates = pathableCells.filter(
+              (p) => distance(p, player) > cols / 3
+            );
+            exit =
+              mediumCandidates[
+                Math.floor(Math.random() * mediumCandidates.length)
+              ] || pathableCells[pathableCells.length - 1];
+            break;
+          case "hard":
+            player = pathableCells[0]; // Start from beginning of maze
+            let hardCandidates = pathableCells.filter(
+              (p) => distance(p, player) > cols / 2
+            );
+            exit =
+              hardCandidates[
+                Math.floor(Math.random() * hardCandidates.length)
+              ] || pathableCells[pathableCells.length - 1];
+            break;
+        }
+      }
+
+      // Place tokens randomly in maze
+      function placeTokens() {
+        tokens = [];
+        const tokenCount = Math.floor(Math.random() * 3) + 4;
+
+        for (let i = 0; i < tokenCount; i++) {
+          let placed = false;
+          let attempts = 0;
+
+          while (!placed && attempts < 100) {
+            const x = Math.floor(Math.random() * (cols - 2)) + 1;
+            const y = Math.floor(Math.random() * (rows - 2)) + 1;
+
+            if (
+              maze[y] &&
+              maze[y][x] &&
+              !(x === player.x && y === player.y) &&
+              !(x === exit.x && y === exit.y) &&
+              !tokens.some((t) => t.x === x && t.y === y)
+            ) {
+              tokens.push({ x, y });
+              placed = true;
+            }
+            attempts++;
+          }
+        }
+      }
+
+      // Draw the entire maze
+      function drawMaze() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // Set background based on difficulty with bright colors
+        let pathColor;
+        if (currentDifficulty === "easy") {
+          pathColor = "#39FF14"; // Bright neon green for Easy mode
+        } else if (currentDifficulty === "medium") {
+          pathColor = "#FF6B6B"; // Bright coral for Medium mode
+        } else {
+          pathColor = "#4ECDC4"; // Bright turquoise for Hard mode
+        }
+
+        let wallColor;
+        if (currentDifficulty === "easy") {
+          wallColor = "#87CEEB"; // Light sky blue for Easy
+        } else if (currentDifficulty === "medium") {
+          wallColor = "#2980b9"; // Medium blue for Medium
+        } else {
+          wallColor = "#2c3e50"; // Dark blue for Hard
+        }
+
+        // Draw background (paths)
+        ctx.fillStyle = pathColor;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // Draw walls
+        ctx.strokeStyle = wallColor;
+        ctx.lineWidth = wallThickness;
+        ctx.shadowColor = wallColor;
+        ctx.shadowBlur = 2;
+        ctx.shadowColor = "transparent";
+        ctx.shadowBlur = 0;
+
+        for (let y = 0; y < rows; y++) {
+          for (let x = 0; x < cols; x++) {
+            const cell = maze[y][x];
+            const px = x * cellSize;
+            const py = y * cellSize;
+
+            if (cell.walls[0]) drawLine(px, py, px + cellSize, py); // top
+            if (cell.walls[1])
+              drawLine(px + cellSize, py, px + cellSize, py + cellSize); // right
+            if (cell.walls[2])
+              drawLine(px + cellSize, py + cellSize, px, py + cellSize); // bottom
+            if (cell.walls[3]) drawLine(px, py + cellSize, px, py); // left
+          }
+        }
+
+        // Draw hint path if available
+        if (hintPath.length > 0) {
+          ctx.fillStyle = "#ffd700";
+          hintPath.forEach((point) => {
+            ctx.beginPath();
+            ctx.arc(
+              point.x * cellSize + cellSize / 2, // PERBAIKI: ganti token.x jadi point.x
+              point.y * cellSize + cellSize / 2, // PERBAIKI: ganti token.y jadi point.y
+              cellSize * 0.35,
+              0,
+              Math.PI * 2
+            );
+            ctx.fill();
+          });
+        }
+
+        // Draw exit (enhanced door with glow effect)
+        const exitCenterX = exit.x * cellSize + cellSize / 2;
+        const exitCenterY = exit.y * cellSize + cellSize / 2;
+
+        // Draw glow effect around exit
+        ctx.shadowColor = "#FFD700";
+        ctx.shadowBlur = 15;
+        ctx.fillStyle = "#FFD700";
+        ctx.beginPath();
+        ctx.arc(exitCenterX, exitCenterY, cellSize * 0.6, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Reset shadow
+        ctx.shadowBlur = 0;
+        ctx.shadowColor = "transparent";
+
+        // Draw main door (brown)
+        ctx.fillStyle = "#8B4513";
+        ctx.fillRect(
+          exit.x * cellSize + 3,
+          exit.y * cellSize + 3,
+          cellSize - 6,
+          cellSize - 6
+        );
+
+        // Add door border for better definition
+        ctx.strokeStyle = "#654321";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(
+          exit.x * cellSize + 3,
+          exit.y * cellSize + 3,
+          cellSize - 6,
+          cellSize - 6
+        );
+
+        // Draw door handle (gold)
+        ctx.fillStyle = "#FFD700";
+        ctx.beginPath();
+        ctx.arc(
+          exit.x * cellSize + cellSize * 0.75,
+          exit.y * cellSize + cellSize / 2,
+          cellSize / 10,
+          0,
+          Math.PI * 2
+        );
+        ctx.fill();
+
+        // Add door handle highlight
+        ctx.fillStyle = "#FFFF99";
+        ctx.beginPath();
+        ctx.arc(
+          exit.x * cellSize + cellSize * 0.75 - 1,
+          exit.y * cellSize + cellSize / 2 - 1,
+          cellSize / 20,
+          0,
+          Math.PI * 2
+        );
+        ctx.fill();
+
+        // Draw "EXIT" text above the door (only in Easy mode)
+        if (currentDifficulty === "easy") {
+          ctx.fillStyle = "#FF4444";
+          ctx.font = "bold 8px Arial";
+          ctx.textAlign = "center";
+          ctx.fillText("EXIT", exitCenterX, exit.y * cellSize - 2);
+        }
+
+        // Add animated pulse effect for easy mode
+        if (currentDifficulty === "easy") {
+          const pulse = Math.abs(Math.sin(Date.now() / 1000));
+          ctx.fillStyle = `rgba(255, 212, 0, ${pulse * 0.3})`;
+          ctx.beginPath();
+          ctx.arc(exitCenterX, exitCenterY, cellSize * 0.7, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Draw tokens
+        ctx.fillStyle = "#FFD700";
+        tokens.forEach((token) => {
+          ctx.beginPath();
+          ctx.arc(
+            token.x * cellSize + cellSize / 2,
+            token.y * cellSize + cellSize / 2,
+            cellSize / 4,
+            0,
+            Math.PI * 2
+          );
+          ctx.fill();
+
+          // Token sparkle effect
+          ctx.fillStyle = "#FFF";
+          ctx.beginPath();
+          ctx.arc(
+            token.x * cellSize + cellSize / 2 + cellSize / 8,
+            token.y * cellSize + cellSize / 2 - cellSize / 8,
+            cellSize / 16,
+            0,
+            Math.PI * 2
+          );
+          ctx.fill();
+          ctx.fillStyle = "#FFD700";
+        });
+
+        // Draw player
+        const playerX = player.x * cellSize + cellSize / 2;
+        const playerY = player.y * cellSize + cellSize / 2;
+
+        if (gameData.currentCharacter.includes(".png")) {
+          // Jika karakter adalah gambar
+          const charImg = new Image();
+          charImg.src = gameData.currentCharacter;
+          charImg.onload = function () {
+            const imgSize = cellSize * 0.95; // Diperbesar dari 0.8 ke 0.95
+            ctx.drawImage(
+              charImg,
+              playerX - imgSize / 2,
+              playerY - imgSize / 2,
+              imgSize,
+              imgSize
+            );
+          };
+          // Draw immediately if image is already loaded
+          if (charImg.complete) {
+            const imgSize = cellSize * 0.95; // Diperbesar dari 0.8 ke 0.95
+            ctx.drawImage(
+              charImg,
+              playerX - imgSize / 2,
+              playerY - imgSize / 2,
+              imgSize,
+              imgSize
+            );
+          }
+        } else {
+          // Jika karakter adalah emoji
+          ctx.fillStyle = "#FFFFFF";
+          ctx.strokeStyle = "#000000";
+          ctx.lineWidth = 2;
+          ctx.font = `${cellSize * 0.9}px Arial`; // Diperbesar dari 0.8 ke 0.9
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+
+          // Draw text with outline for better visibility
+          ctx.strokeText(gameData.currentCharacter, playerX, playerY);
+          ctx.fillText(gameData.currentCharacter, playerX, playerY);
+        }
+      }
+
+      // Check if player can move in direction
+      function canMove(x, y, dx, dy) {
+        const cell = maze[y][x];
+        if (!cell) return false;
+
+        if (dx === 1 && !cell.walls[1]) return true;
+        if (dx === -1 && !cell.walls[3]) return true;
+        if (dy === 1 && !cell.walls[2]) return true;
+        if (dy === -1 && !cell.walls[0]) return true;
+
+        return false;
+      }
+
+      // Count available directions from position
+      function getAvailableDirections(x, y) {
+        const directions = [];
+        if (canMove(x, y, 0, -1)) directions.push({ x: 0, y: -1 }); // Up
+        if (canMove(x, y, 1, 0)) directions.push({ x: 1, y: 0 }); // Right
+        if (canMove(x, y, 0, 1)) directions.push({ x: 0, y: 1 }); // Down
+        if (canMove(x, y, -1, 0)) directions.push({ x: -1, y: 0 }); // Left
+        return directions;
+      }
+      function drawLine(x1, y1, x2, y2) {
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+      }
+
+      // Move player with improved anti-reverse logic
+      function movePlayer(dx, dy) {
+        if (!isGameRunning) return;
+
+        const now = Date.now();
+        if (now - lastMoveTime < moveDelay) return; // Use difficulty-based movement delay
+        lastMoveTime = now;
+
+        if (!canMove(player.x, player.y, dx, dy)) {
+          isAutoMoving = false;
+          autoMoveDirection = null;
+          return;
+        }
+
+        // Simplified movement logic - allow reverse if there's a valid path
+        if (lastDirection) {
+          const isOpposite = dx === -lastDirection.x && dy === -lastDirection.y;
+          const availableDirections = getAvailableDirections(
+            player.x,
+            player.y
+          );
+
+          if (isOpposite) {
+            // Only block reverse if there's only 1 direction available (dead end going back)
+            // Allow reverse in corridors and intersections if path exists
+            if (availableDirections.length === 1) {
+              // If only one direction and it's not the reverse direction, block
+              const onlyDirection = availableDirections[0];
+              if (onlyDirection.x !== dx || onlyDirection.y !== dy) {
+                return; // Block reverse in dead end
+              }
+            }
+            // Otherwise allow reverse movement - player should be able to go back
+          }
+        }
+
+        // Stop any ongoing auto-movement when player takes manual control
+        if (isAutoMoving) {
+          isAutoMoving = false;
+          autoMoveDirection = null;
+        }
+
+        const newX = player.x + dx;
+        const newY = player.y + dy;
+
+        if (canMove(player.x, player.y, dx, dy)) {
+          player.x = newX;
+          player.y = newY;
+
+          lastDirection = { x: dx, y: dy };
+
+          // Check for token collection
+          const tokenIndex = tokens.findIndex(
+            (t) => t.x === player.x && t.y === player.y
+          );
+          if (tokenIndex !== -1) {
+            tokens.splice(tokenIndex, 1);
+            collectedTokens++;
+
+            const tokenValue = Math.floor(Math.random() * 16) + 10;
+            gameData.totalAirEarned += tokenValue;
+            updateBalance();
+            logAirUsage("Token collected", tokenValue);
+
+            // Calculate total token rewards properly
+            let totalTokenReward = 0;
+            for (let i = 0; i < collectedTokens; i++) {
+              totalTokenReward += Math.floor(Math.random() * 16) + 10;
+            }
+            airEarnedElement.textContent = `+${totalTokenReward} $AIR`;
+          }
+
+          // Check for win
+          if (player.x === exit.x && player.y === exit.y) {
+            endGame(true);
+            return;
+          }
+
+          // Auto-movement logic: only continue if it's a straight corridor
+          const currentAvailableDirections = getAvailableDirections(
+            player.x,
+            player.y
+          );
+
+          // Only auto-move in straight corridors (exactly 2 directions, and one is where we came from)
+          if (currentAvailableDirections.length === 2) {
+            // Check if current direction is still available (straight corridor)
+            const currentDir = { x: dx, y: dy };
+            const continueDir = currentAvailableDirections.find(
+              (dir) => dir.x === currentDir.x && dir.y === currentDir.y
+            );
+
+            if (continueDir) {
+              // Only auto-move if it's truly a straight path
+              isAutoMoving = true;
+              autoMoveDirection = continueDir;
+              setTimeout(() => {
+                if (isGameRunning && isAutoMoving) {
+                  movePlayer(autoMoveDirection.x, autoMoveDirection.y);
+                }
+              }, moveDelay + 50); // Auto-movement slightly slower than manual movement
+            }
+          }
+          // For 1 direction (dead end) or 3+ directions (intersection), stop and wait for player input
+
+          drawMaze();
+        }
+      }
+
+      // Generate hint path with difficulty-based limits
+      function generateHint() {
+        // Check if hints are available for this difficulty
+        if (hintsUsed >= maxHints) {
+          alert(
+            `No more hints available! ${currentDifficulty.toUpperCase()} mode allows only ${maxHints} hint(s) per game.`
+          );
+          return;
+        }
+
+        if (gameData.totalAirEarned < 50) {
+          alert("Not enough $AIR! You need 50 $AIR for a hint.");
+          return;
+        }
+
+        gameData.totalAirEarned -= 50;
+        hintsUsed++;
+        updateBalance();
+        logAirUsage("Used hint", 50);
+
+        // Update hint button text
+        const hintBtn = document.getElementById("hint-btn");
+        const remaining = maxHints - hintsUsed;
+        hintBtn.textContent = `USE HINT (50 $AIR) - ${remaining} left`;
+
+        // Generate better pathfinding hint
+        hintPath = findPathToExit();
+
+        drawMaze();
+
+        // Clear hint after 4 seconds with blinking effect
+        let blinkCount = 0;
+        const blinkInterval = setInterval(() => {
+          if (blinkCount % 2 === 0) {
+            hintPath = [];
+          } else {
+            hintPath = findPathToExit();
+          }
+          drawMaze();
+          blinkCount++;
+
+          if (blinkCount >= 8) {
+            // 4 blinks over 2 seconds
+            clearInterval(blinkInterval);
+            hintPath = [];
+            drawMaze();
+          }
+        }, 250);
+      }
+
+      // Find actual path to exit using BFS
+      function findPathToExit() {
+        const queue = [{ x: player.x, y: player.y, path: [] }];
+        const visited = new Set();
+
+        while (queue.length > 0) {
+          const { x, y, path } = queue.shift();
+          const key = `${x},${y}`;
+
+          if (visited.has(key)) continue;
+          visited.add(key);
+
+          if (x === exit.x && y === exit.y) {
+            // Return only first 3-5 steps based on difficulty
+            const maxSteps =
+              currentDifficulty === "easy"
+                ? 5
+                : currentDifficulty === "medium"
+                ? 4
+                : 3;
+            return path.slice(0, maxSteps);
+          }
+
+          const directions = getAvailableDirections(x, y);
+          for (const dir of directions) {
+            const newX = x + dir.x;
+            const newY = y + dir.y;
+            const newKey = `${newX},${newY}`;
+
+            if (
+              !visited.has(newKey) &&
+              newX >= 0 &&
+              newX < cols &&
+              newY >= 0 &&
+              newY < rows
+            ) {
+              queue.push({
+                x: newX,
+                y: newY,
+                path: [...path, { x: newX, y: newY }],
+              });
+            }
+          }
+        }
+
+        return []; // No path found
+      }
+
+      // Start new game
+      function startGame() {
+        collectedTokens = 0;
+        hintPath = [];
+        isAutoMoving = false;
+        hintsUsed = 0; // Reset hints counter
+        airEarnedElement.textContent = "+0 $AIR";
+
+        // Reset hint button text
+        const hintBtn = document.getElementById("hint-btn");
+        hintBtn.textContent = `USE HINT (50 $AIR)`;
+
+        // Generate maze (which will configure all difficulty settings including timeLeft, moveDelay, player position)
+        generateMaze(currentDifficulty);
+        placeTokens();
+        updateTimer();
+        drawMaze();
+
+        clickToStartElement.style.display = "flex";
+        isGameRunning = false;
+
+        if (gameInterval) clearInterval(gameInterval);
+      }
+
+      // Begin gameplay
+      function beginGameplay() {
+        generateMaze(currentDifficulty);
+        placeTokens();
+
+        console.log("Game dimulai dengan difficulty:", currentDifficulty);
+
+        updateTimer();
+        drawMaze();
+
+        clickToStartElement.style.display = "none";
+        isGameRunning = true;
+
+        // Start background music using proper function
+        startBackgroundMusic();
+
+        gameInterval = setInterval(updateTimer, 1000);
+      }
+
+      // Update timer display
+      function updateTimer() {
+        if (isGameRunning && timeLeft > 0) {
+          timeLeft--;
+        }
+
+        const minutes = Math.floor(timeLeft / 60);
+        const seconds = timeLeft % 60;
+        timerElement.textContent = `TIME: ${minutes
+          .toString()
+          .padStart(2, "0")}:${seconds.toString().padStart(2, "0")}`;
+
+        if (timeLeft <= 0) {
+          endGame(false);
+        }
+      }
+
+      // End game with win/lose logic
+      function endGame(won) {
+        clearInterval(gameInterval);
+        isGameRunning = false;
+
+        // Stop background music properly
+        stopBackgroundMusic();
+
+        let reward = 0;
+        const tokenReward =
+          collectedTokens * (Math.floor(Math.random() * 16) + 10);
+
+        if (won) {
+          let baseReward;
+          switch (currentDifficulty) {
+            case "easy":
+              baseReward = Math.floor(Math.random() * 21) + 30;
+              break;
+            case "medium":
+              baseReward = Math.floor(Math.random() * 31) + 50;
+              break;
+            case "hard":
+              baseReward = Math.floor(Math.random() * 41) + 80;
+              break;
+          }
+          const timeBonus = Math.floor(timeLeft / 2);
+          reward = baseReward + timeBonus + tokenReward;
+
+          document.getElementById(
+            "win-reward"
+          ).textContent = `You earned +${reward} $AIR`;
+          document.getElementById("win-modal").style.display = "flex";
+        } else {
+          reward = tokenReward;
+          document.getElementById(
+            "lose-reward"
+          ).textContent = `You earned +${reward} $AIR from tokens`;
+          document.getElementById("lose-modal").style.display = "flex";
+        }
+
+        gameData.totalAirEarned += reward;
+        updateBalance();
+      }
+
+      // Keyboard event listener with improved input handling
+      document.addEventListener("keydown", (e) => {
+        if (!isGameRunning) return;
+
+        let dx = 0,
+          dy = 0;
+        let validKey = true;
+
+        switch (e.key) {
+          case "ArrowUp":
+          case "w":
+          case "W":
+            dx = 0;
+            dy = -1;
+            break;
+          case "ArrowRight":
+          case "d":
+          case "D":
+            dx = 1;
+            dy = 0;
+            break;
+          case "ArrowDown":
+          case "s":
+          case "S":
+            dx = 0;
+            dy = 1;
+            break;
+          case "ArrowLeft":
+          case "a":
+          case "A":
+            dx = -1;
+            dy = 0;
+            break;
+          default:
+            validKey = false;
+        }
+
+        if (validKey) {
+          e.preventDefault();
+          movePlayer(dx, dy);
+        }
+      });
+
+      // Button event listeners
+      document.getElementById("new-game-btn").addEventListener("click", () => {
+        startGame();
+      });
+
+      document
+        .getElementById("how-to-play-btn")
+        .addEventListener("click", () => {
+          document.getElementById("how-to-play-modal").style.display = "flex";
+        });
+
+      document.getElementById("store-btn").addEventListener("click", () => {
+        document.getElementById("store-modal").style.display = "flex";
+      });
+
+      // Difficulty selection
+      document.querySelectorAll(".difficulty-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          currentDifficulty = btn.dataset.difficulty;
+
+          // Difficulty settings will be configured by configureMazeDifficulty() when game starts
+          console.log(`Difficulty selected: ${currentDifficulty}`);
+
+          document.getElementById("difficulty-modal").style.display = "none";
+          beginGameplay();
+        });
+      });
+
+      // Hint button
+      hintBtn.addEventListener("click", generateHint);
+
+      // Mute button
+      document.getElementById("mute-btn").addEventListener("click", toggleMute);
+
+      // Click to start
+      clickToStartElement.addEventListener("click", () => {
+        clickToStartElement.style.display = "none";
+        document.getElementById("difficulty-modal").style.display = "block";
+      });
+
+      // Store functionality
+      document.querySelectorAll(".theme-option").forEach((option) => {
+        option.addEventListener("click", () => {
+          const theme = option.dataset.theme;
+          const price = parseInt(option.dataset.price);
+
+          if (price === 0 || gameData.ownedThemes.includes(theme)) {
+            gameData.currentTheme = theme;
+            updateTheme();
+            if (isGameRunning || player) drawMaze();
+          } else if (gameData.totalAirEarned >= price) {
+            gameData.totalAirEarned -= price;
+            updateBalance();
+            logAirUsage(`Bought theme: ${theme}`, price);
+            gameData.ownedThemes.push(theme);
+            gameData.currentTheme = theme;
+            updateTheme();
+            if (isGameRunning || player) drawMaze();
+            alert(`Theme ${theme} purchased successfully!`);
+          } else {
+            alert("Not enough $AIR!");
+          }
+        });
+      });
+
+      document.querySelectorAll(".character-option").forEach((option) => {
+        option.addEventListener("click", () => {
+          const character = option.dataset.character;
+          const price = parseInt(option.dataset.price);
+
+          if (price === 0 || gameData.ownedCharacters.includes(character)) {
+            if (character === "🟢") {
+              gameData.currentCharacter = "./logo-default.png";
+            } else {
+              gameData.currentCharacter = character;
+            }
+
+            // Update character image display
+            const charImg = document.getElementById("current-character-img");
+            const charEmoji = document.getElementById(
+              "current-character-emoji"
+            );
+            if (charImg && charEmoji) {
+              if (gameData.currentCharacter.includes(".png")) {
+                charImg.src = gameData.currentCharacter;
+                charImg.style.display = "block";
+                charEmoji.style.display = "none";
+              } else {
+                charImg.style.display = "none";
+                charEmoji.style.display = "block";
+                charEmoji.textContent = gameData.currentCharacter;
+              }
+            }
+            if (isGameRunning || player) drawMaze();
+          } else if (gameData.totalAirEarned >= price) {
+            gameData.totalAirEarned -= price;
+            updateBalance();
+            logAirUsage(`Bought character: ${character}`, price);
+            gameData.ownedCharacters.push(character);
+
+            if (character === "🟢") {
+              gameData.currentCharacter = "./logo-default.png";
+            } else {
+              gameData.currentCharacter = character;
+            }
+
+            // Update character image display
+            const charImg = document.getElementById("current-character-img");
+            const charEmoji = document.getElementById(
+              "current-character-emoji"
+            );
+            if (charImg && charEmoji) {
+              if (gameData.currentCharacter.includes(".png")) {
+                charImg.src = gameData.currentCharacter;
+                charImg.style.display = "block";
+                charEmoji.style.display = "none";
+              } else {
+                charImg.style.display = "none";
+                charEmoji.style.display = "block";
+                charEmoji.textContent = gameData.currentCharacter;
+              }
+            }
+            if (isGameRunning || player) drawMaze();
+            alert(`Character purchased successfully!`);
+          } else {
+            alert("Not enough $AIR!");
+          }
+        });
+      });
+
+      // Modal close buttons
+      document.getElementById("close-store").addEventListener("click", () => {
+        document.getElementById("store-modal").style.display = "none";
+      });
+
+      document
+        .getElementById("close-how-to-play")
+        .addEventListener("click", () => {
+          document.getElementById("how-to-play-modal").style.display = "none";
+        });
+
+      document
+        .getElementById("play-again-btn")
+        .addEventListener("click", () => {
+          document.getElementById("win-modal").style.display = "none";
+          // Reset modal to proper state
+          const difficultyModal = document.getElementById("difficulty-modal");
+          difficultyModal.style.display = "block";
+          difficultyModal.style.position = "absolute";
+          difficultyModal.style.top = "50%";
+          difficultyModal.style.left = "50%";
+          difficultyModal.style.transform = "translate(-50%, -50%)";
+        });
+
+      document.getElementById("try-again-btn").addEventListener("click", () => {
+        document.getElementById("lose-modal").style.display = "none";
+        // Reset modal to proper state
+        const difficultyModal = document.getElementById("difficulty-modal");
+        difficultyModal.style.display = "block";
+        difficultyModal.style.position = "absolute";
+        difficultyModal.style.top = "50%";
+        difficultyModal.style.left = "50%";
+        difficultyModal.style.transform = "translate(-50%, -50%)";
+      });
+
+      // Close modals on outside click
+      document.querySelectorAll(".modal").forEach((modal) => {
+        modal.addEventListener("click", (e) => {
+          if (e.target === modal) {
+            modal.style.display = "none";
+          }
+        });
+      });
+
+      // Initialize game on load
+      window.addEventListener("load", init);
+
+      window.addEventListener("resize", () => {
+        if (isGameRunning || player) {
+          drawMaze();
+        }
+      });
+    </script>
+  </body>
+</html>
